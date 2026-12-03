@@ -1,0 +1,61 @@
+# handoff.md — Estado del proyecto
+
+> Documento vivo. Se actualiza después de cada implementación, cada decisión y cada sesión de trabajo. Léelo completo antes de empezar cualquier tarea.
+
+**Autor:** Pedro Rolon Fenalti (proyecto individual)
+**Proyecto:** DW Farmacia — Proyecto final Data Warehousing 2026 (metodología Kimball)
+**Repositorio:** (pendiente)
+**Última actualización:** 2026-12-03 · sin commit · sesión 1
+**Estado general:** en curso
+
+## 1. Resumen (5 líneas máximo)
+Data mart de farmacia (recetas y gasto en medicamentos) con datos públicos de CMS Medicare Part D, ≥1 GB.
+Requisito del curso: 2 tablas de hecho + 5 dimensiones, 4 hitos (modelo dimensional, físico, ETL, herramienta de exploración).
+Fase actual: descarga del dataset. Siguiente hito: matriz bus → estrella → copo de nieve.
+
+## 2. Stack y arquitectura vigente
+- ETL: Talend
+- Exploración: Power BI
+- Base de datos: Oracle Database XE 11.2 (instalado en C:\oraclexe, servicio OracleServiceXE + listener activos)
+- Diagramas: Excel/Sheets (matriz bus) + dbdiagram.io (estrella y copo de nieve)
+- Gestión: Trello — tablero "DW Farmacia – Proyecto Final" https://trello.com/b/n0bH4uki (listas Por hacer / En curso / En revisión / Hecho; etiquetas por hito; 26 tarjetas con checklists)
+
+## 3. Cómo correr y probar
+- Datos crudos: `data/raw/`
+  - `partd_prescribers_provider_drug_2024.csv` — Medicare Part D Prescribers by Provider and Drug, año 2024
+  - `partd_spending_by_drug_2024.csv` — Medicare Part D Spending by Drug, 2024
+- Fuente: catálogo https://data.cms.gov/data.json
+
+## 4. Estado de tareas
+| Tarea | Título | Estado | Notas |
+|---|---|---|---|
+| Hito a | Modelo dimensional | Pendiente | |
+| Hito b | Modelo físico | Pendiente | |
+| Hito c | ETL Talend | Pendiente | |
+| Hito d | Herramienta Power BI | Pendiente | |
+
+## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-03 · sesión 1 (cont.)
+- **Decisiones:** Proyecto individual (Pedro Rolon Fenalti). Motor: Oracle XE 11.2 ya instalado. Trello creado: https://trello.com/b/n0bH4uki
+
+### 2026-12-03 · sesión 1
+- **Qué pasó:** Leído enunciado. Descartados datasets Kaggle (<1 GB). Elegido CMS Medicare Part D. Descarga iniciada.
+- **Decisiones:** Dominio farmacia; dataset ≥1 GB; Talend + Power BI; opción A (Medicare Part D) elegida por el asistente al pedir el usuario descargar.
+- **Archivos cambiados:** `handoff.md`, `data/raw/*`
+- **Pruebas:** n/a
+- **QA (Haiku):** n/a
+- **Pendiente:** verificar tamaño y columnas; matriz bus.
+
+## 6. Pendientes y preguntas abiertas
+- [ ] Verificar tamaño real y columnas de los CSV
+- [ ] Matriz bus
+- [x] Configurar Trello (2026-12-03)
+- ❓ Confirmar con el docente que se acepta proyecto individual (enunciado pide 2–3 integrantes)
+
+## 7. Riesgos conocidos
+- Archivo de varios GB: Power BI Desktop y la BD necesitan RAM y disco suficientes.
+- Oracle XE 11g: límite 11 GB de datos de usuario y 1 GB de RAM. Vaciar staging tras cargar; no cargar varios años sin medir.
+- Tiempo solo a nivel año en Prescribers (grano anual).
+
+## 8. Próximo paso exacto
+Revisar columnas de los CSV descargados y armar la matriz bus.

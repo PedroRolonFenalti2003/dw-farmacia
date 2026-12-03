@@ -1,0 +1,5 @@
+# Datos crudos: pesan >1 GB, se descargan con scripts/descargar_datos.sh
+data/raw/
+*.csv
+desktop.ini
+.playwright-mcp/
