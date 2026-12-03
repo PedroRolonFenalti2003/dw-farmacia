@@ -11,7 +11,7 @@
 ## 1. Resumen (5 líneas máximo)
 Data mart de farmacia (recetas y gasto en medicamentos) con datos públicos de CMS Medicare Part D, ≥1 GB.
 Requisito del curso: 2 tablas de hecho + 5 dimensiones, 4 hitos (modelo dimensional, físico, ETL, herramienta de exploración).
-Fase actual: descarga del dataset. Siguiente hito: matriz bus → estrella → copo de nieve.
+Fase actual: Hito A listo (matriz bus, estrella, copo de nieve). Siguiente: Hito B, DDL Oracle del copo de nieve.
 
 ## 2. Stack y arquitectura vigente
 - ETL: Talend
@@ -35,6 +35,12 @@ Fase actual: descarga del dataset. Siguiente hito: matriz bus → estrella → c
 | Hito d | Herramienta Power BI | Pendiente | |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-03 · sesión 1 (modelo)
+- **Qué pasó:** Matriz bus (md + xlsx), modelo estrella y copo de nieve (DBML + Mermaid en docs/). Repo privado https://github.com/PedroRolonGh2003/dw-farmacia
+- **Decisiones:** Copo de nieve es el modelo físico. Prescriptor → Especialidad y → Ciudad → Estado; Medicamento → Genérico. Perfil de 2 M filas: cada NPI tiene 1 ciudad y 1 especialidad; 69 % marca = genérico; 44 % GE65 suprimido (nulo).
+- **Pruebas:** DBML no validado con CLI (npx bloqueado); dbdiagram.io no cargó en Chrome automatizado.
+- **Pendiente:** contar filas totales cuando termine la descarga; revisar diagramas en GitHub.
+
 ### 2026-12-03 · sesión 1 (cont.)
 - **Decisiones:** Proyecto individual (Pedro Rolon Fenalti). Motor: Oracle XE 11.2 ya instalado. Trello creado: https://trello.com/b/n0bH4uki
 
@@ -48,7 +54,9 @@ Fase actual: descarga del dataset. Siguiente hito: matriz bus → estrella → c
 
 ## 6. Pendientes y preguntas abiertas
 - [ ] Verificar tamaño real y columnas de los CSV
-- [ ] Matriz bus
+- [x] Matriz bus
+- [x] Modelo estrella y copo de nieve
+- [ ] Hito B: DDL Oracle
 - [x] Configurar Trello (2026-12-03)
 - ❓ Confirmar con el docente que se acepta proyecto individual (enunciado pide 2–3 integrantes)
 
@@ -58,4 +66,4 @@ Fase actual: descarga del dataset. Siguiente hito: matriz bus → estrella → c
 - Tiempo solo a nivel año en Prescribers (grano anual).
 
 ## 8. Próximo paso exacto
-Revisar columnas de los CSV descargados y armar la matriz bus.
+Escribir DDL Oracle del copo de nieve (docs/dbml/02_modelo_copo_nieve.dbml) en sql/.

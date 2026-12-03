@@ -1,0 +1,109 @@
+// Modelo ESTRELLA — DW Farmacia (Medicare Part D)
+// Pegar en https://dbdiagram.io para ver el diagrama.
+// Tipos pensados para Oracle XE 11.2.
+
+Project DW_Farmacia_Estrella {
+  database_type: 'Oracle'
+  Note: 'Modelo estrella: 2 tablas de hechos, 6 dimensiones (Kimball)'
+}
+
+// ---------- DIMENSIONES ----------
+
+Table DIM_TIEMPO {
+  TIEMPO_KEY      NUMBER(4)     [pk, note: 'AAAA, ej. 2024']
+  ANIO            NUMBER(4)     [not null]
+}
+
+Table DIM_MEDICAMENTO {
+  MEDICAMENTO_KEY NUMBER(10)    [pk, increment]
+  NOMBRE_MARCA    VARCHAR2(100) [not null, note: 'Brnd_Name']
+  NOMBRE_GENERICO VARCHAR2(100) [not null, note: 'Gnrc_Name']
+  ES_GENERICO     CHAR(1)       [not null, note: 'S si marca = genérico']
+  indexes {
+    (NOMBRE_MARCA, NOMBRE_GENERICO) [unique, name: 'UK_MEDICAMENTO']
+  }
+}
+
+Table DIM_PRESCRIPTOR {
+  PRESCRIPTOR_KEY NUMBER(10)    [pk, increment]
+  NPI             NUMBER(10)    [unique, not null, note: 'Prscrbr_NPI']
+  APELLIDO_ORG    VARCHAR2(100) [note: 'Prscrbr_Last_Org_Name']
+  NOMBRE          VARCHAR2(50)  [note: 'Prscrbr_First_Name']
+}
+
+Table DIM_ESPECIALIDAD {
+  ESPECIALIDAD_KEY    NUMBER(10)    [pk, increment]
+  ESPECIALIDAD        VARCHAR2(100) [not null, note: 'Prscrbr_Type']
+  FUENTE_ESPECIALIDAD VARCHAR2(30)  [not null, note: 'Prscrbr_Type_Src']
+  indexes {
+    (ESPECIALIDAD, FUENTE_ESPECIALIDAD) [unique, name: 'UK_ESPECIALIDAD']
+  }
+}
+
+Table DIM_GEOGRAFIA {
+  GEOGRAFIA_KEY  NUMBER(10)    [pk, increment]
+  CIUDAD         VARCHAR2(60)  [not null, note: 'Prscrbr_City']
+  ESTADO_ABREV   CHAR(2)       [not null, note: 'Prscrbr_State_Abrvtn']
+  ESTADO_FIPS    VARCHAR2(2)   [note: 'Prscrbr_State_FIPS']
+  indexes {
+    (CIUDAD, ESTADO_ABREV) [unique, name: 'UK_GEOGRAFIA']
+  }
+}
+
+Table DIM_FABRICANTE {
+  FABRICANTE_KEY    NUMBER(10)    [pk, increment]
+  NOMBRE_FABRICANTE VARCHAR2(100) [unique, not null, note: 'Mftr_Name (sin "Overall")']
+}
+
+// ---------- HECHOS ----------
+
+Table FACT_PRESCRIPCION {
+  TIEMPO_KEY          NUMBER(4)    [not null]
+  MEDICAMENTO_KEY     NUMBER(10)   [not null]
+  PRESCRIPTOR_KEY     NUMBER(10)   [not null]
+  ESPECIALIDAD_KEY    NUMBER(10)   [not null]
+  GEOGRAFIA_KEY       NUMBER(10)   [not null]
+  TOT_RECETAS         NUMBER(10)   [note: 'Tot_Clms']
+  TOT_SURTIDOS_30D    NUMBER(12,1) [note: 'Tot_30day_Fills']
+  TOT_DIAS_SUMINISTRO NUMBER(12)   [note: 'Tot_Day_Suply']
+  COSTO_TOTAL         NUMBER(14,2) [note: 'Tot_Drug_Cst']
+  TOT_BENEFICIARIOS   NUMBER(10)   [note: 'Tot_Benes (nulo si suprimido)']
+  GE65_TOT_RECETAS    NUMBER(10)   [note: 'GE65_Tot_Clms (nulo si suprimido)']
+  GE65_SURTIDOS_30D   NUMBER(12,1)
+  GE65_DIAS_SUMINISTRO NUMBER(12)
+  GE65_COSTO_TOTAL    NUMBER(14,2)
+  GE65_BENEFICIARIOS  NUMBER(10)
+  indexes {
+    (TIEMPO_KEY, MEDICAMENTO_KEY, PRESCRIPTOR_KEY) [pk]
+  }
+  Note: 'Grano: un prescriptor × un medicamento × un año'
+}
+
+Table FACT_GASTO_MEDICAMENTO {
+  TIEMPO_KEY              NUMBER(4)    [not null]
+  MEDICAMENTO_KEY         NUMBER(10)   [not null]
+  FABRICANTE_KEY          NUMBER(10)   [not null]
+  GASTO_TOTAL             NUMBER(16,2) [note: 'Tot_Spndng_AAAA']
+  UNIDADES_DOSIS          NUMBER(16,2) [note: 'Tot_Dsg_Unts_AAAA']
+  TOT_RECETAS             NUMBER(12)   [note: 'Tot_Clms_AAAA']
+  TOT_BENEFICIARIOS       NUMBER(12)   [note: 'Tot_Benes_AAAA']
+  GASTO_PROM_UNIDAD       NUMBER(16,6) [note: 'Avg_Spnd_Per_Dsg_Unt_Wghtd_AAAA']
+  GASTO_PROM_RECETA       NUMBER(16,6) [note: 'Avg_Spnd_Per_Clm_AAAA']
+  GASTO_PROM_BENEFICIARIO NUMBER(16,6) [note: 'Avg_Spnd_Per_Bene_AAAA']
+  FLAG_ATIPICO            NUMBER(1)    [note: 'Outlier_Flag_AAAA']
+  indexes {
+    (TIEMPO_KEY, MEDICAMENTO_KEY, FABRICANTE_KEY) [pk]
+  }
+  Note: 'Grano: un medicamento × un fabricante × un año (2020–2024, despivotado)'
+}
+
+// ---------- RELACIONES ----------
+Ref: FACT_PRESCRIPCION.TIEMPO_KEY       > DIM_TIEMPO.TIEMPO_KEY
+Ref: FACT_PRESCRIPCION.MEDICAMENTO_KEY  > DIM_MEDICAMENTO.MEDICAMENTO_KEY
+Ref: FACT_PRESCRIPCION.PRESCRIPTOR_KEY  > DIM_PRESCRIPTOR.PRESCRIPTOR_KEY
+Ref: FACT_PRESCRIPCION.ESPECIALIDAD_KEY > DIM_ESPECIALIDAD.ESPECIALIDAD_KEY
+Ref: FACT_PRESCRIPCION.GEOGRAFIA_KEY    > DIM_GEOGRAFIA.GEOGRAFIA_KEY
+
+Ref: FACT_GASTO_MEDICAMENTO.TIEMPO_KEY      > DIM_TIEMPO.TIEMPO_KEY
+Ref: FACT_GASTO_MEDICAMENTO.MEDICAMENTO_KEY > DIM_MEDICAMENTO.MEDICAMENTO_KEY
+Ref: FACT_GASTO_MEDICAMENTO.FABRICANTE_KEY  > DIM_FABRICANTE.FABRICANTE_KEY
