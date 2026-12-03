@@ -3,3 +3,4 @@ data/raw/
 *.csv
 desktop.ini
 .playwright-mcp/
+!data/ref/*.csv

@@ -1,0 +1,61 @@
+ESTADO_ABREV,ESTADO_FIPS,ESTADO_NOMBRE,DIVISION,REGION
+AL,01,Alabama,East South Central,South
+AK,02,Alaska,Pacific,West
+AZ,04,Arizona,Mountain,West
+AR,05,Arkansas,West South Central,South
+CA,06,California,Pacific,West
+CO,08,Colorado,Mountain,West
+CT,09,Connecticut,New England,Northeast
+DE,10,Delaware,South Atlantic,South
+DC,11,District of Columbia,South Atlantic,South
+FL,12,Florida,South Atlantic,South
+GA,13,Georgia,South Atlantic,South
+HI,15,Hawaii,Pacific,West
+ID,16,Idaho,Mountain,West
+IL,17,Illinois,East North Central,Midwest
+IN,18,Indiana,East North Central,Midwest
+IA,19,Iowa,West North Central,Midwest
+KS,20,Kansas,West North Central,Midwest
+KY,21,Kentucky,East South Central,South
+LA,22,Louisiana,West South Central,South
+ME,23,Maine,New England,Northeast
+MD,24,Maryland,South Atlantic,South
+MA,25,Massachusetts,New England,Northeast
+MI,26,Michigan,East North Central,Midwest
+MN,27,Minnesota,West North Central,Midwest
+MS,28,Mississippi,East South Central,South
+MO,29,Missouri,West North Central,Midwest
+MT,30,Montana,Mountain,West
+NE,31,Nebraska,West North Central,Midwest
+NV,32,Nevada,Mountain,West
+NH,33,New Hampshire,New England,Northeast
+NJ,34,New Jersey,Middle Atlantic,Northeast
+NM,35,New Mexico,Mountain,West
+NY,36,New York,Middle Atlantic,Northeast
+NC,37,North Carolina,South Atlantic,South
+ND,38,North Dakota,West North Central,Midwest
+OH,39,Ohio,East North Central,Midwest
+OK,40,Oklahoma,West South Central,South
+OR,41,Oregon,Pacific,West
+PA,42,Pennsylvania,Middle Atlantic,Northeast
+RI,44,Rhode Island,New England,Northeast
+SC,45,South Carolina,South Atlantic,South
+SD,46,South Dakota,West North Central,Midwest
+TN,47,Tennessee,East South Central,South
+TX,48,Texas,West South Central,South
+UT,49,Utah,Mountain,West
+VT,50,Vermont,New England,Northeast
+VA,51,Virginia,South Atlantic,South
+WA,53,Washington,Pacific,West
+WV,54,West Virginia,South Atlantic,South
+WI,55,Wisconsin,East North Central,Midwest
+WY,56,Wyoming,Mountain,West
+AS,60,American Samoa,Territories,Territories
+GU,66,Guam,Territories,Territories
+MP,69,Northern Mariana Islands,Territories,Territories
+PR,72,Puerto Rico,Territories,Territories
+VI,78,U.S. Virgin Islands,Territories,Territories
+AA,,Armed Forces Americas,Military,Military
+AE,,Armed Forces Europe,Military,Military
+AP,,Armed Forces Pacific,Military,Military
+XX,,Unknown,Unknown,Unknown

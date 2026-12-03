@@ -2,58 +2,81 @@
 
 **Proyecto:** DW Farmacia — Prescripción y gasto en medicamentos (Medicare Part D, CMS)
 **Autor:** Pedro Rolon Fenalti
-**Fecha:** 2026-12-03
+**Fecha:** 2026-12-03 (versión 2, enriquecida)
 
 ## 1. Fuentes de datos
 
-| Fuente | Archivo | Tamaño | Grano de origen |
-|---|---|---|---|
-| Medicare Part D Prescribers – by Provider and Drug (2024) | `data/raw/partd_prescribers_provider_drug_2024.csv` | ≥ 1 GB | Un prescriptor (NPI) × un medicamento (marca + genérico) × año |
-| Medicare Part D Spending by Drug (2020–2024) | `data/raw/partd_spending_by_drug_2024.csv` | 5,3 MB | Un medicamento × un fabricante, con columnas por año 2020–2024 |
+| # | Fuente (CMS, año 2024) | Archivo en `data/raw/` | Filas | Tamaño | Grano de origen |
+|---|---|---|---|---|---|
+| 1 | Medicare Part D Prescribers – by Provider and Drug | `partd_prescribers_provider_drug_2024.csv` | 28.023.892 | 4,06 GB | Prescriptor × medicamento × año |
+| 2 | Medicare Part D Prescribers – by Provider | `partd_prescribers_provider_2024.csv` | 1.416.883 | 786 MB | Prescriptor × año |
+| 3 | Medicare Part D Prescribers – by Geography and Drug | `partd_prescribers_geography_drug_2024.csv` | 117.661 | 14 MB | Nación/estado × medicamento × año |
+| 4 | Medicare Part D Spending by Drug | `partd_spending_by_drug_2024.csv` | 14.536 | 5 MB | Medicamento × fabricante, columnas 2020–2024 |
 
-Fuente oficial: https://data.cms.gov (datos públicos del gobierno de EE.UU.).
+Tablas de referencia propias (`data/ref/`):
+
+| Archivo | Contenido |
+|---|---|
+| `estados_regiones.csv` | Estado → nombre, división y región del U.S. Census Bureau |
+| `especialidad_categoria.csv` | 210 especialidades → 12 categorías (generado por `scripts/generar_especialidad_categoria.py`) |
+
+Fuente oficial: https://data.cms.gov (datos públicos del gobierno de EE.UU.). Total en bruto: 4,6 GB, 29,6 millones de filas.
 
 ## 2. Procesos de negocio (tablas de hechos)
 
-| # | Proceso de negocio | Tabla de hechos | Grano | Medidas |
-|---|---|---|---|---|
-| 1 | Prescripción de medicamentos | `FACT_PRESCRIPCION` | Un prescriptor × un medicamento × un año | `TOT_RECETAS` (Tot_Clms), `TOT_SURTIDOS_30D` (Tot_30day_Fills), `TOT_DIAS_SUMINISTRO` (Tot_Day_Suply), `COSTO_TOTAL` (Tot_Drug_Cst), `TOT_BENEFICIARIOS` (Tot_Benes), y las mismas medidas para mayores de 65 años (GE65_*) |
-| 2 | Gasto en medicamentos | `FACT_GASTO_MEDICAMENTO` | Un medicamento × un fabricante × un año | `GASTO_TOTAL` (Tot_Spndng), `UNIDADES_DOSIS` (Tot_Dsg_Unts), `TOT_RECETAS` (Tot_Clms), `TOT_BENEFICIARIOS` (Tot_Benes), `GASTO_PROM_UNIDAD` (Avg_Spnd_Per_Dsg_Unt_Wghtd), `GASTO_PROM_RECETA` (Avg_Spnd_Per_Clm), `GASTO_PROM_BENEFICIARIO` (Avg_Spnd_Per_Bene), `FLAG_ATIPICO` (Outlier_Flag) |
+| # | Proceso de negocio | Tabla de hechos | Grano | Fuente | Medidas principales |
+|---|---|---|---|---|---|
+| 1 | Prescripción de medicamentos | `FACT_PRESCRIPCION` | Prescriptor × medicamento × año | 1 | Recetas, surtidos de 30 días, días de suministro, costo, beneficiarios; mismas medidas para 65+ |
+| 2 | Perfil del prescriptor | `FACT_PERFIL_PRESCRIPTOR` | Prescriptor × año | 2 | Recetas y costo por marca / genérico / otros, por plan (MAPD/PDP), por subsidio (LIS); opioides, antibióticos, antipsicóticos; perfil de pacientes (edad, sexo, raza, duales, riesgo) |
+| 3 | Prescripción por estado | `FACT_PRESCRIPCION_ESTADO` | Estado × medicamento × año | 3 | Prescriptores, recetas, costo, beneficiarios, copago con y sin subsidio |
+| 4 | Gasto en medicamentos | `FACT_GASTO_MEDICAMENTO` | Medicamento × fabricante × año | 4 | Gasto total, unidades de dosis, recetas, beneficiarios, gasto promedio por unidad / receta / beneficiario |
 
 ## 3. Matriz bus
 
-✔ = la dimensión participa en el proceso. Las dimensiones con ✔ en ambos procesos son **dimensiones conformadas**.
+✔ = la dimensión participa en el proceso. ◐ = participa a nivel agregado (dimensión reducida).
 
-| Proceso de negocio | DIM_TIEMPO | DIM_MEDICAMENTO | DIM_PRESCRIPTOR | DIM_ESPECIALIDAD | DIM_GEOGRAFIA | DIM_FABRICANTE |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Prescripción de medicamentos | ✔ | ✔ | ✔ | ✔ | ✔ | |
-| Gasto en medicamentos | ✔ | ✔ | | | | ✔ |
+| Proceso de negocio | TIEMPO | MEDICAMENTO | PRESCRIPTOR | ESPECIALIDAD | GEOGRAFÍA | ESTADO | FABRICANTE |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Prescripción de medicamentos | ✔ | ✔ | ✔ | ✔ | ✔ | ◐ | |
+| Perfil del prescriptor | ✔ | | ✔ | ✔ | ✔ | ◐ | |
+| Prescripción por estado | ✔ | ✔ | | | | ✔ | |
+| Gasto en medicamentos | ✔ | ✔ | | | | | ✔ |
 
-**Dimensiones conformadas:** `DIM_TIEMPO` y `DIM_MEDICAMENTO`. Permiten cruzar ambos hechos (drill-across), por ejemplo: costo de lo recetado por especialidad frente al gasto nacional del mismo medicamento en el mismo año.
+**Dimensiones conformadas:**
+- `DIM_TIEMPO`: los 4 procesos.
+- `DIM_MEDICAMENTO`: prescripción, prescripción por estado y gasto.
+- `DIM_PRESCRIPTOR`, `DIM_ESPECIALIDAD`, `DIM_GEOGRAFIA`: prescripción y perfil del prescriptor.
+- `DIM_ESTADO`: dimensión reducida de `DIM_GEOGRAFIA` (mismos atributos a nivel estado). Permite comparar lo que recetan los prescriptores de un estado con los totales oficiales del estado.
 
-## 4. Dimensiones
+## 4. Dimensiones y jerarquías
 
-| Dimensión | Atributos | Columnas de origen | Jerarquía (para el copo de nieve) |
-|---|---|---|---|
-| `DIM_TIEMPO` | Año | Año del archivo (2024) y sufijos `_2020`…`_2024` | Año |
-| `DIM_MEDICAMENTO` | Nombre de marca, nombre genérico | `Brnd_Name`, `Gnrc_Name` | Marca → Genérico |
-| `DIM_PRESCRIPTOR` | NPI, apellido u organización, nombre | `Prscrbr_NPI`, `Prscrbr_Last_Org_Name`, `Prscrbr_First_Name` | Prescriptor → Especialidad; Prescriptor → Ciudad |
-| `DIM_ESPECIALIDAD` | Tipo de prescriptor, fuente del tipo | `Prscrbr_Type`, `Prscrbr_Type_Src` | Especialidad |
-| `DIM_GEOGRAFIA` | Ciudad, estado (abreviatura), código FIPS | `Prscrbr_City`, `Prscrbr_State_Abrvtn`, `Prscrbr_State_FIPS` | Ciudad → Estado |
-| `DIM_FABRICANTE` | Nombre del fabricante | `Mftr_Name` | Fabricante |
+| Dimensión | Atributos | Jerarquía (copo de nieve) |
+|---|---|---|
+| `DIM_TIEMPO` | Año | Año |
+| `DIM_MEDICAMENTO` | Marca, genérico, es genérico, clase terapéutica (opioide, opioide de acción prolongada, antibiótico, antipsicótico) | Marca → Genérico; Marca → Clase terapéutica |
+| `DIM_PRESCRIPTOR` | NPI, apellido u organización, nombre, inicial, credencial, tipo de entidad, código postal, país, código RUCA, zona | Prescriptor → RUCA → Zona |
+| `DIM_ESPECIALIDAD` | Especialidad, fuente, categoría | Especialidad → Categoría |
+| `DIM_GEOGRAFIA` | Ciudad, estado, FIPS, nombre del estado, división, región | Ciudad → Estado → División → Región |
+| `DIM_ESTADO` | Estado, FIPS, nombre, división, región | Estado → División → Región |
+| `DIM_FABRICANTE` | Nombre del fabricante | Fabricante |
 
 ## 5. Preguntas de negocio que responde
 
-1. ¿Qué medicamentos generan más costo y más recetas en el año?
-2. ¿Qué especialidades médicas recetan más, y con qué costo por receta?
-3. ¿Qué estados y ciudades concentran el mayor gasto en medicamentos?
-4. ¿Qué parte del costo corresponde a pacientes de 65 años o más?
-5. ¿Cómo evolucionó el gasto por unidad de un medicamento entre 2020 y 2024?
-6. ¿Qué fabricantes concentran el gasto de cada medicamento genérico?
+1. ¿Qué medicamentos generan más costo y más recetas, y qué parte son genéricos?
+2. ¿Qué especialidades y categorías de especialidad recetan más, y con qué costo por receta?
+3. ¿Qué estados, divisiones y regiones concentran el mayor gasto?
+4. ¿Se recetan más opioides en zonas rurales que en metropolitanas?
+5. ¿Qué prescriptores tienen las tasas de opioides más altas dentro de su especialidad?
+6. ¿Cuánto pagan de su bolsillo los pacientes con y sin subsidio (LIS) en cada estado?
+7. ¿Cómo evolucionó el gasto por unidad de un medicamento entre 2020 y 2024, y qué fabricantes lo concentran?
+8. ¿Cómo cambia el perfil de pacientes (edad, riesgo, duales) según la especialidad y la zona?
 
 ## 6. Notas para el ETL
 
-- En `Spending by Drug`, las filas con `Mftr_Name = 'Overall'` son el total del medicamento. Se excluyen de `FACT_GASTO_MEDICAMENTO` para no contar el gasto dos veces.
-- `Spending by Drug` trae un bloque de columnas por año (2020–2024). El ETL las despivota a una fila por año.
-- Las columnas `GE65_*` pueden venir vacías por supresión de privacidad (`GE65_Sprsn_Flag`, `GE65_Bene_Sprsn_Flag`). Se cargan como nulo, no como cero.
-- La clave natural de `DIM_MEDICAMENTO` es (`Brnd_Name`, `Gnrc_Name`) y debe coincidir entre ambas fuentes.
+- **Supresión de CMS:** `#`, `*` y vacío significan dato suprimido por privacidad. Se cargan como `NULL`, nunca como cero.
+- **Spending by Drug:** se excluyen las filas `Mftr_Name = 'Overall'` (total del medicamento) y se despivotan los bloques `_2020`…`_2024` a una fila por año.
+- **Geography and Drug:** solo se cargan filas con `Prscrbr_Geo_Lvl = 'State'`. Las filas `National` sirven para validar totales. Sus banderas `*_Drug_Flag` alimentan la clase terapéutica de `DIM_MEDICAMENTO`.
+- **Clave de medicamento:** (`Brnd_Name`, `Gnrc_Name`) debe coincidir entre las fuentes 1, 3 y 4. Los medicamentos sin bandera se clasifican como "Otro".
+- **Prescriptor:** los atributos salen de la fuente 2 (más completa). Si un NPI aparece solo en la fuente 1, se crea con los datos disponibles y credencial nula.
+- **Zona:** parte entera del código RUCA: 1–3 Metropolitana, 4–6 Micropolitana, 7–9 Pueblo pequeño, 10 Rural, 99 o vacío Desconocida.
+- **Medidas no aditivas:** tasas, promedios y puntaje de riesgo. En Power BI se recalculan o se promedian, nunca se suman.

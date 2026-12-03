@@ -11,7 +11,7 @@
 ## 1. Resumen (5 líneas máximo)
 Data mart de farmacia (recetas y gasto en medicamentos) con datos públicos de CMS Medicare Part D, ≥1 GB.
 Requisito del curso: 2 tablas de hecho + 5 dimensiones, 4 hitos (modelo dimensional, físico, ETL, herramienta de exploración).
-Fase actual: Hito A listo (matriz bus, estrella, copo de nieve). Siguiente: Hito B, DDL Oracle del copo de nieve.
+Fase actual: Hito A v2 (enriquecido: 4 hechos, 7 dims estrella / 14 copo de nieve). Siguiente: Hito B, DDL Oracle del copo de nieve.
 
 ## 2. Stack y arquitectura vigente
 - ETL: Talend
@@ -23,7 +23,11 @@ Fase actual: Hito A listo (matriz bus, estrella, copo de nieve). Siguiente: Hito
 ## 3. Cómo correr y probar
 - Datos crudos: `data/raw/`
   - `partd_prescribers_provider_drug_2024.csv` — Medicare Part D Prescribers by Provider and Drug, año 2024
-  - `partd_spending_by_drug_2024.csv` — Medicare Part D Spending by Drug, 2024
+  - `partd_spending_by_drug_2024.csv` — Medicare Part D Spending by Drug, 2024 (14.536 filas)
+  - `partd_prescribers_provider_2024.csv` — Prescribers by Provider 2024 (1.416.883 filas, 786 MB)
+  - `partd_prescribers_geography_drug_2024.csv` — Prescribers by Geography and Drug 2024 (117.661 filas)
+  - Provider and Drug: 28.023.892 filas, 4,06 GB. Total bruto 4,6 GB.
+- Referencias: `data/ref/estados_regiones.csv` (Census), `data/ref/especialidad_categoria.csv` (210 especialidades → 12 categorías, `scripts/generar_especialidad_categoria.py`)
 - Fuente: catálogo https://data.cms.gov/data.json
 
 ## 4. Estado de tareas
@@ -35,6 +39,12 @@ Fase actual: Hito A listo (matriz bus, estrella, copo de nieve). Siguiente: Hito
 | Hito d | Herramienta Power BI | Pendiente | |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-03 · sesión 1 (modelo v2)
+- **Qué pasó:** Usuario dijo que el modelo era corto. Enriquecido con 2 fuentes CMS más (by Provider, by Geography and Drug) + tablas de referencia (Census, categorías de especialidad).
+- **Decisiones:** 4 hechos (PRESCRIPCION, PERFIL_PRESCRIPTOR, PRESCRIPCION_ESTADO, GASTO_MEDICAMENTO). Estrella: 7 dims con DIM_ESTADO como dimensión reducida de GEOGRAFIA. Copo de nieve: 14 dims (Medicamento→Genérico/Clase; Prescriptor→Especialidad→Categoría; →Ciudad→Estado→División→Región; →RUCA→Zona). Suprimidos (#, *, vacío) = NULL.
+- **Pruebas:** conteos con wc -l; DBML sin validar con CLI.
+- **Pendiente:** revisar mapeos dudosos de especialidad (Military Health Care Provider, Contractor, Doula, etc.).
+
 ### 2026-12-03 · sesión 1 (modelo)
 - **Qué pasó:** Matriz bus (md + xlsx), modelo estrella y copo de nieve (DBML + Mermaid en docs/). Repo privado https://github.com/PedroRolonGh2003/dw-farmacia
 - **Decisiones:** Copo de nieve es el modelo físico. Prescriptor → Especialidad y → Ciudad → Estado; Medicamento → Genérico. Perfil de 2 M filas: cada NPI tiene 1 ciudad y 1 especialidad; 69 % marca = genérico; 44 % GE65 suprimido (nulo).
