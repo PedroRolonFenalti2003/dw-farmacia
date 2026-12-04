@@ -39,6 +39,13 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 | Hito d | Herramienta Power BI | Pendiente | |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-03 · sesión 1 (alcance 2021–2024 y Talend)
+- **Decisiones del usuario:** alcance 2021–2024. FACT_PRESCRIPCION y FACT_PERFIL_PRESCRIPTOR solo región Census West (~21 M filas); FACT_PRESCRIPCION_ESTADO todos los estados; FACT_GASTO 2021–2024 (sin 2020). Estimado ~5,2 GB en Oracle.
+- **Datos:** descargados 2021–2023 (provider_drug, provider, geography_drug) en data/raw/, mismos encabezados que 2024. Total bruto 18 GB. URLs en scripts/descargar_datos.sh.
+- **Talend:** TOS 8.0.1 sin CommandLine ni build headless (ADR 0002). Los jobs los genera el coder como archivos en `C:\Program Files (x86)\TOS_DI-8.0.1\studio\workspace\DW_FARMACIA` (proyecto creado por el usuario). Piloto C1 = J01_STG_REFERENCIAS; si Studio lo acepta, C2 = resto (16 jobs con J00_MAESTRO). Studio debe estar cerrado mientras se generan.
+- **Computer use:** no disponible en Claude Code CLI. El usuario pasa a la app de escritorio de Claude para que el asistente controle Talend Studio.
+- **En curso al cerrar la sesión CLI:** (1) coder aplicando contrato B revisión 2 (ANIO en staging, DIM_TIEMPO 2021–2024) + reinstalar y `verificar_ddl.sql`; (2) coder generando piloto C1. Verificar sus resultados en disco (git status, sql/, workspace DW_FARMACIA/process) antes de seguir.
+
 ### 2026-12-03 · sesión 1 (Hito B)
 - **Qué pasó:** tech-lead dejó ADR 0001–0003 y contratos B, C, D en docs/. Coder implementó sql/ (instalar.ps1, 00–08, 99, tests).
 - **Decisiones:** esquemas DWF_STG / DWF_DW / DWF_BI; tablespaces DWF_STG_DATA y DWF_DW_DATA de 5 GB máx. cada uno; secuencias + triggers; miembro -1; PKG_ETL (PREPARAR_CARGA solo para hechos, FINALIZAR_CARGA, REINICIAR_DW, SEMBRAR); vistas V_* para Power BI vía ODBC "Oracle in XE", modo Import; jobs Talend se construyen a mano con guía.
@@ -90,4 +97,6 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 - Tiempo solo a nivel año en Prescribers (grano anual).
 
 ## 8. Próximo paso exacto
-Escribir DDL Oracle del copo de nieve (docs/dbml/02_modelo_copo_nieve.dbml) en sql/.
+1. Verificar que el Hito B rev. 2 terminó: PowerShell `sqlplus -S "/ as sysdba" "@sql	estserificar_ddl.sql"` → RESULTADO: OK. Si no, re-ejecutar el contrato docs/contratos/hito-b-ddl-oracle.md (rev. 2).
+2. Verificar el piloto C1 en el workspace DW_FARMACIA; abrir Talend Studio (computer use), refrescar, ejecutar J01_STG_REFERENCIAS y comprobar filas en DWF_STG.
+3. Si funciona: fase C2 del contrato docs/contratos/hito-c-etl-talend.md.

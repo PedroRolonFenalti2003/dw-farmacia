@@ -23,15 +23,15 @@
    - Se prueba primero en la prueba de concepto. Si conecta sin instalar nada, se puede usar (permite query folding).
    - Si da error de proveedor o de versión, se queda ODBC. No se instala OCMT salvo que ODBC falle.
 3. **Modo Import**, no DirectQuery.
-   - Con DirectQuery, cada visual escanearía `FACT_PRESCRIPCION` (~1,4 GB) en un Oracle de 1 GB: decenas de segundos por visual.
-   - Con Import, VertiPaq comprime 28 M filas × 9 columnas a unos 0,4–0,8 GB en memoria. Entra en 13,8 GB.
+   - Con DirectQuery, cada visual escanearía `FACT_PRESCRIPCION` (~1 GB) en un Oracle de 1 GB: decenas de segundos por visual.
+   - Con Import, VertiPaq comprime ~21 M filas (2021–2024, West) × 9 columnas a unos 0,4–0,8 GB en memoria. Entra en 13,8 GB.
    - La actualización por ODBC tarda unos 5–15 minutos.
 4. **Fuente: solo las vistas `V_*` de `DWF_DW`, con el usuario `DWF_BI`** (ADR 0001 §7).
    - Modelo en estrella dentro de Power BI: 5 dimensiones (`V_DIM_TIEMPO`, `V_DIM_MEDICAMENTO`, `V_DIM_PRESCRIPTOR`, `V_DIM_ESTADO`, `V_DIM_FABRICANTE`) y 4 hechos.
    - Relaciones 1:* con filtro en una sola dirección.
    - Ocultar las claves en la vista de informe.
    - Medidas DAX explícitas. Edad y riesgo se promedian, nunca se suman.
-5. **Agregado opcional**, solo si Import falla por memoria o tarda más de 30 minutos: vista `V_AGG_PRESCRIPCION` (medicamento × especialidad × ciudad × zona × año). Las preguntas por prescriptor se responden con `FACT_PERFIL_PRESCRIPTOR`, que tiene 1,4 M filas. No se construye de antemano.
+5. **Agregado opcional**, solo si Import falla por memoria o tarda más de 30 minutos: vista `V_AGG_PRESCRIPCION` (medicamento × especialidad × ciudad × zona × año). Las preguntas por prescriptor se responden con `FACT_PERFIL_PRESCRIPTOR`, que tiene ~1,1 M filas. No se construye de antemano.
 6. Archivos: `powerbi/DW_Farmacia.pbix` (se versiona solo si pesa menos de 100 MB; si no, se usa Git LFS o se deja fuera y se versiona `powerbi/DW_Farmacia.pbit`, la plantilla sin datos).
 
 ## Consecuencias

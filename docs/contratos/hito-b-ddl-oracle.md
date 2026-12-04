@@ -5,6 +5,8 @@
 **Objetivo (una frase):** Crear, con scripts SQL repetibles, los esquemas, tablespaces, tablas, restricciones, índices, secuencias, triggers, el paquete `PKG_ETL` y las vistas BI del modelo copo de nieve en Oracle XE 11.2, más una prueba automática que lo verifique.
 
 ## Contexto
+**Revisión 2 (2026-12-03):** alcance 2021–2024 y filtro `West` (ADR 0001, sección "Alcance de datos"). Cambios respecto de la v1: columna `ANIO` en 3 tablas STG, `DIM_TIEMPO` con 2021–2024. Si ya instalaste la v1, ajusta los scripts y corre `instalar.ps1 -Reinstalar`.
+
 Implementa `docs/adr/0001-modelo-fisico-oracle.md` (léelo completo; manda sobre este resumen si hay conflicto). Modelo lógico: `docs/dbml/02_modelo_copo_nieve.dbml`. Reglas del ETL que condicionan el staging: `docs/01_matriz_bus.md` §6. Encaje con ETL: `docs/adr/0002-etl-talend.md`.
 
 ## Stack y restricciones
@@ -30,13 +32,13 @@ Implementa `docs/adr/0001-modelo-fisico-oracle.md` (léelo completo; manda sobre
 **Esquemas/tablespaces/privilegios:** exactamente ADR 0001 §1 (`DWF_STG`, `DWF_DW`, `DWF_BI`; `DWF_STG_DATA` 256M/next 256M/max 5G NOLOGGING; `DWF_DW_DATA` 512M/next 256M/max 5G). Datafiles en `C:\oraclexe\app\oracle\oradata\XE\`. Perfil por defecto; `PASSWORD_LIFE_TIME` no se toca.
 
 **Staging (`DWF_STG`)**, todas `PCTFREE 0 NOLOGGING`, sin PK ni índices, columnas con nombre de la fuente, texto `VARCHAR2`, medidas `NUMBER` sin precisión fija salvo indicado:
-- `STG_PROVIDER_DRUG`: `PRSCRBR_NPI NUMBER(10)`, `PRSCRBR_LAST_ORG_NAME`, `PRSCRBR_FIRST_NAME`, `PRSCRBR_CITY`, `PRSCRBR_STATE_ABRVTN VARCHAR2(2)`, `PRSCRBR_TYPE`, `BRND_NAME`, `GNRC_NAME`, `TOT_CLMS`, `TOT_DAY_SUPLY`, `TOT_DRUG_CST`, `TOT_BENES`, `GE65_TOT_CLMS`, `GE65_TOT_DRUG_CST`.
-- `STG_PROVIDER`: `PRSCRBR_NPI NUMBER(10)`, `PRSCRBR_LAST_ORG_NAME`, `PRSCRBR_FIRST_NAME`, `PRSCRBR_CRDNTLS`, `PRSCRBR_CITY`, `PRSCRBR_STATE_ABRVTN VARCHAR2(2)`, `PRSCRBR_RUCA VARCHAR2(10)`, `PRSCRBR_TYPE`, `TOT_CLMS`, `TOT_DRUG_CST`, `TOT_BENES`, `BRND_TOT_CLMS`, `GNRC_TOT_CLMS`, `OPIOID_TOT_CLMS`, `ANTBTC_TOT_CLMS`, `BENE_AVG_AGE`, `BENE_AVG_RISK_SCRE`.
-- `STG_GEOGRAPHY_DRUG` (todas las filas, incl. National): `PRSCRBR_GEO_LVL`, `PRSCRBR_GEO_CD`, `PRSCRBR_GEO_DESC`, `BRND_NAME`, `GNRC_NAME`, `TOT_PRSCRBRS`, `TOT_CLMS`, `TOT_DRUG_CST`, `TOT_BENES`, `LIS_BENE_CST_SHR`, `NONLIS_BENE_CST_SHR`, `OPIOID_DRUG_FLAG CHAR(1)`, `ANTBTC_DRUG_FLAG CHAR(1)`, `ANTPSYCT_DRUG_FLAG CHAR(1)`.
-- `STG_SPENDING_DRUG` (ya despivotada, incl. `Overall`): `BRND_NAME`, `GNRC_NAME`, `MFTR_NAME`, `ANIO NUMBER(4)`, `TOT_SPNDNG`, `TOT_DSG_UNTS`, `TOT_CLMS`, `TOT_BENES`.
+- `STG_PROVIDER_DRUG` (solo `West`, 2021–2024): `ANIO NUMBER(4)`, `PRSCRBR_NPI NUMBER(10)`, `PRSCRBR_LAST_ORG_NAME`, `PRSCRBR_FIRST_NAME`, `PRSCRBR_CITY`, `PRSCRBR_STATE_ABRVTN VARCHAR2(2)`, `PRSCRBR_TYPE`, `BRND_NAME`, `GNRC_NAME`, `TOT_CLMS`, `TOT_DAY_SUPLY`, `TOT_DRUG_CST`, `TOT_BENES`, `GE65_TOT_CLMS`, `GE65_TOT_DRUG_CST`.
+- `STG_PROVIDER` (solo `West`, 2021–2024): `ANIO NUMBER(4)`, `PRSCRBR_NPI NUMBER(10)`, `PRSCRBR_LAST_ORG_NAME`, `PRSCRBR_FIRST_NAME`, `PRSCRBR_CRDNTLS`, `PRSCRBR_CITY`, `PRSCRBR_STATE_ABRVTN VARCHAR2(2)`, `PRSCRBR_RUCA VARCHAR2(10)`, `PRSCRBR_TYPE`, `TOT_CLMS`, `TOT_DRUG_CST`, `TOT_BENES`, `BRND_TOT_CLMS`, `GNRC_TOT_CLMS`, `OPIOID_TOT_CLMS`, `ANTBTC_TOT_CLMS`, `BENE_AVG_AGE`, `BENE_AVG_RISK_SCRE`.
+- `STG_GEOGRAPHY_DRUG` (todas las filas, incl. National, 2021–2024): `ANIO NUMBER(4)`, `PRSCRBR_GEO_LVL`, `PRSCRBR_GEO_CD`, `PRSCRBR_GEO_DESC`, `BRND_NAME`, `GNRC_NAME`, `TOT_PRSCRBRS`, `TOT_CLMS`, `TOT_DRUG_CST`, `TOT_BENES`, `LIS_BENE_CST_SHR`, `NONLIS_BENE_CST_SHR`, `OPIOID_DRUG_FLAG CHAR(1)`, `ANTBTC_DRUG_FLAG CHAR(1)`, `ANTPSYCT_DRUG_FLAG CHAR(1)`.
+- `STG_SPENDING_DRUG` (ya despivotada 2021–2024, incl. `Overall`): `BRND_NAME`, `GNRC_NAME`, `MFTR_NAME`, `ANIO NUMBER(4)`, `TOT_SPNDNG`, `TOT_DSG_UNTS`, `TOT_CLMS`, `TOT_BENES`.
 - `STG_ESTADO_REGION`: `ESTADO_ABREV`, `ESTADO_FIPS`, `ESTADO_NOMBRE`, `DIVISION`, `REGION` (como `data/ref/estados_regiones.csv`).
 - `STG_ESPECIALIDAD_CATEGORIA`: `ESPECIALIDAD`, `CATEGORIA`.
-- Longitudes `VARCHAR2`: medir el máximo real en `data/raw/*.csv` y `data/ref/*.csv` (script de un solo uso en el scratchpad o `python -I`, streaming; no versionar) y usar el siguiente valor redondo ≥ máximo×1,2. Reportar los máximos medidos en la entrega.
+- Longitudes `VARCHAR2`: medir el máximo real en todos los `data/raw/*.csv` (2021–2024; sin filtrar por región) y `data/ref/*.csv` (script de un solo uso en el scratchpad o `python -I`, streaming; no versionar) y usar el siguiente valor redondo ≥ máximo×1,2. Reportar los máximos medidos en la entrega.
 
 **DW (`DWF_DW`)**: tablas, tipos y nombres del DBML, con estos ajustes del ADR 0001:
 - Si una longitud medida supera la del DBML, ampliar en DDL y anotarlo en la entrega (no editar el DBML).
@@ -49,7 +51,7 @@ Implementa `docs/adr/0001-modelo-fisico-oracle.md` (léelo completo; manda sobre
 
 **Paquete `DWF_DW.PKG_ETL`** (spec exacta):
 ```sql
-PROCEDURE SEMBRAR;                          -- inserta filas fijas si no existen (MERGE): TIEMPO 2020..2024; CLASE 1..4; ZONA 1..4 y -1; miembros -1 de REGION, ESTADO('??'), CIUDAD, CATEGORIA_ESPECIALIDAD, ESPECIALIDAD
+PROCEDURE SEMBRAR;                          -- inserta filas fijas si no existen (MERGE): TIEMPO 2021..2024; CLASE 1..4; ZONA 1..4 y -1; miembros -1 de REGION, ESTADO('??'), CIUDAD, CATEGORIA_ESPECIALIDAD, ESPECIALIDAD
 PROCEDURE PREPARAR_CARGA(p_tabla IN VARCHAR2);   -- FK de p_tabla DISABLE; PK DISABLE (borra índice); índices no únicos UNUSABLE
 PROCEDURE FINALIZAR_CARGA(p_tabla IN VARCHAR2);  -- PK ENABLE; REBUILD NOLOGGING de índices UNUSABLE; FK ENABLE VALIDATE
 PROCEDURE REINICIAR_DW;                     -- DISABLE todas las FK del esquema; TRUNCATE hechos y dimensiones; SEMBRAR; ENABLE VALIDATE todas las FK
@@ -68,7 +70,7 @@ PROCEDURE REINICIAR_DW;                     -- DISABLE todas las FK del esquema;
 - [ ] Existen 3 usuarios, 2 tablespaces con los tamaños/máximos del ADR; suma de `MAXBYTES` de `DWF_*` ≤ 10 GB.
 - [ ] `DWF_STG` tiene 6 tablas; `DWF_DW` tiene 12 dimensiones + 4 hechos, 9 secuencias, 9 triggers habilitados, `PKG_ETL` `VALID`, 9 vistas `V_*` `VALID`; cero objetos `INVALID` en los 3 esquemas.
 - [ ] 19 FK (8 copo de nieve + 11 de hechos) en estado `ENABLED`/`VALIDATED`.
-- [ ] Filas semilla presentes: `DIM_TIEMPO`=5, `DIM_CLASE_TERAPEUTICA`=4, `DIM_ZONA`=5, y una fila -1 en cada una de las 6 dimensiones indicadas.
+- [ ] Filas semilla presentes: `DIM_TIEMPO`=4 (2021–2024), `DIM_CLASE_TERAPEUTICA`=4, `DIM_ZONA`=5, y una fila -1 en cada una de las 6 dimensiones indicadas.
 - [ ] Insertar en `DIM_FABRICANTE` sin clave asigna clave > 0 (trigger).
 - [ ] Insertar en `FACT_GASTO_MEDICAMENTO` con `MEDICAMENTO_KEY` inexistente falla con ORA-02291.
 - [ ] `PREPARAR_CARGA('FACT_PRESCRIPCION')` deja FK y PK `DISABLED` e índice no único `UNUSABLE`; `FINALIZAR_CARGA` los devuelve a `ENABLED`/`VALID`.
