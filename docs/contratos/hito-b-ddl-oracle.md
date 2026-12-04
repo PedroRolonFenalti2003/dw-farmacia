@@ -96,25 +96,27 @@ powershell -ExecutionPolicy Bypass -File sql\instalar.ps1 -Reinstalar
 ---
 
 ## Entrega del `coder` (la llena el coder al terminar)
-- Archivos cambiados: `config/oracle.example.properties`, `config/oracle.local.properties` (ignorado), `.gitignore`, `sql/instalar.ps1`, `sql/00_instalar.sql` a `08_grants.sql`, `sql/99_desinstalar.sql`, `sql/README.md`, `sql/tests/verificar_ddl.sql`, `sql/tests/verificar_bi.sql` (extra: sesion real de DWF_BI), `sql/tests/medir_longitudes.py` (extra).
-- Longitudes maximas medidas (bytes UTF-8, `python -I sql/tests/medir_longitudes.py`). Ninguna supera al DBML; no se ampliaron columnas del DW. Las longitudes de `03_staging.sql` son maximo x 1,2 redondeado hacia arriba (RUCA y STATE_ABRVTN fijas por contrato).
+Revision 2 (alcance 2021-2024, filtro West en Talend) aplicada sobre la entrega de la revision 1; se mantienen las correcciones de QA de la vuelta 1.
+- Cambios de la revision 2: `ANIO NUMBER(4)` como primera columna de `STG_PROVIDER_DRUG`, `STG_PROVIDER` y `STG_GEOGRAPHY_DRUG` (`03_staging.sql`); `PKG_ETL.SEMBRAR` siembra `DIM_TIEMPO` 2021..2024 (4 filas); la prueba espera 4 filas de tiempo, 13 filas semilla fijas en las tablas con reinicio y 18 filas en total para habilitar los chequeos destructivos. `STG_PROVIDER_DRUG.PRSCRBR_CITY` sube a `VARCHAR2(50)` (maximo medido 40 en 2021-2024).
+- Archivos cambiados: `config/oracle.example.properties`, `config/oracle.local.properties` (ignorado), `.gitignore`, `sql/instalar.ps1`, `sql/00_instalar.sql` a `08_grants.sql`, `sql/99_desinstalar.sql`, `sql/README.md`, `sql/tests/verificar_ddl.sql`, `sql/tests/verificar_bi.sql` (extra: sesion real de DWF_BI), `sql/tests/medir_longitudes.py` (extra; ahora toma el maximo de todos los anios presentes en data/raw).
+- Longitudes maximas medidas (bytes UTF-8, `python -I sql/tests/medir_longitudes.py`) sobre los CSV presentes en data/raw (provider_drug 2021, 2022 y 2024; provider y geography 2021-2024; spending solo el archivo 2024; falta provider_drug 2023 y el 2022 pesa 1,9 GB, posiblemente incompleto). Sin filtrar por region. Ninguna supera al DBML; no se ampliaron columnas del DW. Las longitudes de `03_staging.sql` son maximo x 1,2 redondeado hacia arriba (RUCA y STATE_ABRVTN fijas por contrato).
 
 | Tabla de staging | Columna | Maximo (bytes) |
 |---|---|---|
 | STG_PROVIDER_DRUG | Prscrbr_Last_Org_Name | 35 |
 | STG_PROVIDER_DRUG | Prscrbr_First_Name | 20 |
-| STG_PROVIDER_DRUG | Prscrbr_City | 31 |
+| STG_PROVIDER_DRUG | Prscrbr_City | 40 |
 | STG_PROVIDER_DRUG | Prscrbr_State_Abrvtn | 2 |
 | STG_PROVIDER_DRUG | Prscrbr_Type | 74 |
 | STG_PROVIDER_DRUG | Brnd_Name | 30 |
 | STG_PROVIDER_DRUG | Gnrc_Name | 30 |
 | STG_PROVIDER | Prscrbr_Last_Org_Name | 35 |
 | STG_PROVIDER | Prscrbr_First_Name | 20 |
+| STG_PROVIDER | Prscrbr_Crdntls | 20 |
 | STG_PROVIDER | Prscrbr_City | 40 |
 | STG_PROVIDER | Prscrbr_State_Abrvtn | 2 |
 | STG_PROVIDER | Prscrbr_RUCA | 4 |
-| STG_PROVIDER | Prscrbr_Type | 74 |
-| STG_PROVIDER | Prscrbr_Crdntls | 20 |
+| STG_PROVIDER | Prscrbr_Type | 75 |
 | STG_GEOGRAPHY_DRUG | Prscrbr_Geo_Lvl | 8 |
 | STG_GEOGRAPHY_DRUG | Prscrbr_Geo_Desc | 34 |
 | STG_GEOGRAPHY_DRUG | Brnd_Name | 30 |
@@ -149,7 +151,7 @@ OK cero objetos INVALID en DWF_*
 OK 19 FK en DWF_DW
 OK 19 FK ENABLED y VALIDATED
 OK todas las restricciones de DWF_DW ENABLED y VALIDATED
-OK DIM_TIEMPO = 5 filas
+OK DIM_TIEMPO = 4 filas (2021-2024)
 OK DIM_CLASE_TERAPEUTICA = 4 filas
 OK DIM_ZONA = 5 filas
 OK miembro -1 en DIM_REGION
