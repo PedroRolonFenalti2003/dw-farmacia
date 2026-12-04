@@ -97,6 +97,6 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 - Tiempo solo a nivel año en Prescribers (grano anual).
 
 ## 8. Próximo paso exacto
-1. Verificar que el Hito B rev. 2 terminó: PowerShell `sqlplus -S "/ as sysdba" "@sql	estserificar_ddl.sql"` → RESULTADO: OK. Si no, re-ejecutar el contrato docs/contratos/hito-b-ddl-oracle.md (rev. 2).
+1. Verificar que el Hito B rev. 2 terminó: PowerShell `sqlplus -S "/ as sysdba" "@sql\tests\verificar_ddl.sql"` → RESULTADO: OK. Si no, re-ejecutar el contrato docs/contratos/hito-b-ddl-oracle.md (rev. 2).
 2. Verificar el piloto C1 en el workspace DW_FARMACIA; abrir Talend Studio (computer use), refrescar, ejecutar J01_STG_REFERENCIAS y comprobar filas en DWF_STG.
 3. Si funciona: fase C2 del contrato docs/contratos/hito-c-etl-talend.md.

@@ -3,7 +3,7 @@
 -- Imprime "OK <criterio>" o "FALLA <criterio>: <detalle>" y termina con RESULTADO: OK (exit 0) o FALLA (exit 1).
 -- Las inserciones de prueba se deshacen con ROLLBACK.
 -- PREPARAR_CARGA/FINALIZAR_CARGA/REINICIAR_DW reconstruyen o borran datos: solo se ejecutan si las 16 tablas de
--- DWF_DW tienen unicamente las filas semilla (19 en total). Con datos cargados esos chequeos salen como
+-- DWF_DW tienen unicamente las filas semilla (18 en total). Con datos cargados esos chequeos salen como
 -- "OMITIDO ..." (no cuentan como FALLA) y el resto de la prueba sigue.
 -- Unico rastro: la secuencia SEQ_FABRICANTE avanza un valor (aceptado).
 WHENEVER SQLERROR EXIT FAILURE
@@ -85,7 +85,7 @@ BEGIN
   conteo('todas las restricciones de DWF_DW ENABLED y VALIDATED', 'SELECT COUNT(*) FROM dba_constraints WHERE owner = ''DWF_DW'' AND (status <> ''ENABLED'' OR validated <> ''VALIDATED'') AND constraint_name NOT LIKE ''SYS\_%'' ESCAPE ''\''', 0);
 
   -- Filas semilla
-  conteo('DIM_TIEMPO = 5 filas', 'SELECT COUNT(*) FROM dwf_dw.dim_tiempo', 5);
+  conteo('DIM_TIEMPO = 4 filas (2021-2024)', 'SELECT COUNT(*) FROM dwf_dw.dim_tiempo WHERE tiempo_key IN (2021,2022,2023,2024)', 4);
   conteo('DIM_CLASE_TERAPEUTICA = 4 filas', 'SELECT COUNT(*) FROM dwf_dw.dim_clase_terapeutica', 4);
   conteo('DIM_ZONA = 5 filas', 'SELECT COUNT(*) FROM dwf_dw.dim_zona', 5);
   conteo('miembro -1 en DIM_REGION', 'SELECT COUNT(*) FROM dwf_dw.dim_region WHERE region_key = -1', 1);
@@ -119,7 +119,7 @@ BEGIN
   FOR t IN (SELECT table_name FROM dba_tables WHERE owner = 'DWF_DW') LOOP
     filas := filas + cnt('SELECT COUNT(*) FROM dwf_dw.' || t.table_name);
   END LOOP;
-  vacio := (filas = 19);
+  vacio := (filas = 18);
   IF NOT vacio THEN
     DBMS_OUTPUT.PUT_LINE('OMITIDO PREPARAR_CARGA/FINALIZAR_CARGA/REINICIAR_DW: DWF_DW tiene datos (' || filas || ' filas)');
   ELSE
@@ -145,7 +145,7 @@ BEGIN
     BEGIN
       EXECUTE IMMEDIATE 'BEGIN dwf_dw.pkg_etl.reiniciar_dw; END;';
       conteo('REINICIAR_DW: 19 FK ENABLED y VALIDATED', 'SELECT COUNT(*) FROM dba_constraints WHERE owner = ''DWF_DW'' AND constraint_type = ''R'' AND status = ''ENABLED'' AND validated = ''VALIDATED''', 19);
-      conteo('REINICIAR_DW: semillas repuestas', 'SELECT (SELECT COUNT(*) FROM dwf_dw.dim_tiempo) + (SELECT COUNT(*) FROM dwf_dw.dim_clase_terapeutica) + (SELECT COUNT(*) FROM dwf_dw.dim_zona) FROM dual', 14);
+      conteo('REINICIAR_DW: semillas repuestas', 'SELECT (SELECT COUNT(*) FROM dwf_dw.dim_tiempo) + (SELECT COUNT(*) FROM dwf_dw.dim_clase_terapeutica) + (SELECT COUNT(*) FROM dwf_dw.dim_zona) FROM dual', 13);
     EXCEPTION WHEN OTHERS THEN
       ok('REINICIAR_DW', FALSE, SQLERRM);
     END;

@@ -1,7 +1,9 @@
+-- Revision 2: alcance 2021-2024; ANIO identifica el anio de cada fila. El filtro West lo aplica Talend.
 -- Staging (DWF_STG): sin PK ni indices, PCTFREE 0 NOLOGGING. Se ejecuta conectado como DWF_STG.
 -- Longitudes VARCHAR2: maximo medido en data/raw y data/ref (bytes UTF-8) x 1,2, redondeado hacia arriba.
 
 CREATE TABLE STG_PROVIDER_DRUG (
+  ANIO                  NUMBER(4),
   PRSCRBR_NPI           NUMBER(10),
   PRSCRBR_LAST_ORG_NAME VARCHAR2(50),   -- max 35
   PRSCRBR_FIRST_NAME    VARCHAR2(30),   -- max 20
@@ -19,6 +21,7 @@ CREATE TABLE STG_PROVIDER_DRUG (
 ) PCTFREE 0 NOLOGGING;
 
 CREATE TABLE STG_PROVIDER (
+  ANIO                  NUMBER(4),
   PRSCRBR_NPI           NUMBER(10),
   PRSCRBR_LAST_ORG_NAME VARCHAR2(50),   -- max 35
   PRSCRBR_FIRST_NAME    VARCHAR2(30),   -- max 20
@@ -39,6 +42,7 @@ CREATE TABLE STG_PROVIDER (
 ) PCTFREE 0 NOLOGGING;
 
 CREATE TABLE STG_GEOGRAPHY_DRUG (
+  ANIO                NUMBER(4),
   PRSCRBR_GEO_LVL     VARCHAR2(10),     -- max 8
   PRSCRBR_GEO_CD      VARCHAR2(5),      -- max 2
   PRSCRBR_GEO_DESC    VARCHAR2(50),     -- max 34
