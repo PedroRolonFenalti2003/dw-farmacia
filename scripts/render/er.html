@@ -2,11 +2,12 @@
 <body><div id="out"></div>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
-// uso: er.html?md=02_modelo_estrella.md&scale=2
+// uso: er.html?md=02_modelo_estrella.md&scale=2&dir=LR (dir opcional)
 (async()=>{
  const p=new URLSearchParams(location.search);
  const txt=await (await fetch('/docs/'+p.get('md'))).text();
- const code=txt.match(/```mermaid\r?\n([\s\S]*?)```/)[1];
+ let code=txt.match(/```mermaid\r?\n([\s\S]*?)```/)[1];
+ if(p.get('dir')) code=code.replace('erDiagram','erDiagram\n direction '+p.get('dir'));
  mermaid.initialize({startOnLoad:false,theme:'default',er:{useMaxWidth:false,fontSize:14}});
  const {svg}=await mermaid.render('g',code);
  const out=document.getElementById('out'); out.innerHTML=svg;
