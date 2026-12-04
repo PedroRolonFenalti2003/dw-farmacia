@@ -5,3 +5,6 @@ desktop.ini
 .playwright-mcp/
 !data/ref/*.csv
 ~$*
+
+# Credenciales locales de Oracle (ver config/oracle.example.properties)
+config/*.local.properties

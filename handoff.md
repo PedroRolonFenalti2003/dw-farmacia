@@ -11,7 +11,7 @@
 ## 1. Resumen (5 líneas máximo)
 Data mart de farmacia (recetas y gasto en medicamentos) con datos públicos de CMS Medicare Part D, ≥1 GB.
 Requisito del curso: 2 tablas de hecho + 5 dimensiones, 4 hitos (modelo dimensional, físico, ETL, herramienta de exploración).
-Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo columnas útiles). Siguiente: Hito B, DDL Oracle del copo de nieve.
+Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo columnas útiles). Hito B (DDL Oracle) instalado y probado. Siguiente: Hito C (jobs Talend, guía paso a paso).
 
 ## 2. Stack y arquitectura vigente
 - ETL: Talend
@@ -39,6 +39,14 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 | Hito d | Herramienta Power BI | Pendiente | |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-03 · sesión 1 (Hito B)
+- **Qué pasó:** tech-lead dejó ADR 0001–0003 y contratos B, C, D en docs/. Coder implementó sql/ (instalar.ps1, 00–08, 99, tests).
+- **Decisiones:** esquemas DWF_STG / DWF_DW / DWF_BI; tablespaces DWF_STG_DATA y DWF_DW_DATA de 5 GB máx. cada uno; secuencias + triggers; miembro -1; PKG_ETL (PREPARAR_CARGA solo para hechos, FINALIZAR_CARGA, REINICIAR_DW, SEMBRAR); vistas V_* para Power BI vía ODBC "Oracle in XE", modo Import; jobs Talend se construyen a mano con guía.
+- **Pruebas:** `sqlplus -S "/ as sysdba" "@sql\tests\verificar_ddl.sql"` desde PowerShell → 44 líneas, RESULTADO: OK, exit 0 (validado por el chairman). Desde Git Bash la ruta con `\` se rompe.
+- **Credenciales:** config/oracle.local.properties (ignorado por git).
+- **QA (Haiku):** 1 bug (prueba vaciaba el DW) + 5 riesgos (REINICIAR_DW sin rehabilitar PK, PREPARAR_CARGA con dimensión, desinstalar con sesiones abiertas, contraseñas en argv, host fijo) + evidencia de longitudes. Corregidos en vuelta 1; prueba re-ejecutada por el chairman: 45 OK, RESULTADO: OK.
+- **Pendiente:** respuestas del usuario (quién arma jobs Talend, formato de entrega, vaciar staging).
+
 ### 2026-12-03 · sesión 1 (modelo v3)
 - **Qué pasó:** Usuario pidió solo columnas necesarias y útiles. Modelo recortado.
 - **Decisiones:** Hechos: PRESCRIPCION 6 medidas, PERFIL 8, ESTADO 6, GASTO 4. Fuera: surtidos 30 días, desgloses por plan/raza/sexo, tasas, promedios calculables, flag atípico. Dims: fuera RUCA (solo Zona), División, FIPS, inicial, código postal, país, tipo de entidad, fuente de especialidad; clase terapéutica = 1 atributo. Copo de nieve: 12 dims.
