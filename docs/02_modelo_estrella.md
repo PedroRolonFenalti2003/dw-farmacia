@@ -1,6 +1,6 @@
 # Hito A — Modelo estrella
 
-**Proyecto:** DW Farmacia (Medicare Part D) · **Autor:** Pedro Rolon Fenalti · **Fecha:** 2026-12-03 (versión 2, enriquecida)
+**Proyecto:** DW Farmacia (Medicare Part D) · **Autor:** Pedro Rolon Fenalti · **Fecha:** 2026-12-03 (versión 3)
 
 Fuente editable para dbdiagram.io: [`dbml/01_modelo_estrella.dbml`](dbml/01_modelo_estrella.dbml). 4 tablas de hechos y 7 dimensiones desnormalizadas.
 
@@ -33,46 +33,30 @@ erDiagram
         VARCHAR2 NOMBRE_GENERICO
         CHAR ES_GENERICO
         VARCHAR2 CLASE_DESC
-        CHAR ES_OPIOIDE
-        CHAR ES_OPIOIDE_LA
-        CHAR ES_ANTIBIOTICO
-        CHAR ES_ANTIPSICOTICO
     }
     DIM_PRESCRIPTOR {
         NUMBER PRESCRIPTOR_KEY PK
         NUMBER NPI UK
-        VARCHAR2 APELLIDO_ORG
-        VARCHAR2 NOMBRE
-        VARCHAR2 INICIAL
+        VARCHAR2 NOMBRE_COMPLETO
         VARCHAR2 CREDENCIAL
-        VARCHAR2 TIPO_ENTIDAD
-        VARCHAR2 CODIGO_POSTAL
-        VARCHAR2 PAIS
-        VARCHAR2 RUCA_COD
-        VARCHAR2 RUCA_DESC
         VARCHAR2 ZONA
     }
     DIM_ESPECIALIDAD {
         NUMBER ESPECIALIDAD_KEY PK
-        VARCHAR2 ESPECIALIDAD
-        VARCHAR2 FUENTE_ESPECIALIDAD
+        VARCHAR2 ESPECIALIDAD UK
         VARCHAR2 CATEGORIA
     }
     DIM_GEOGRAFIA {
         NUMBER GEOGRAFIA_KEY PK
         VARCHAR2 CIUDAD
         CHAR ESTADO_ABREV
-        VARCHAR2 ESTADO_FIPS
         VARCHAR2 ESTADO_NOMBRE
-        VARCHAR2 DIVISION
         VARCHAR2 REGION
     }
     DIM_ESTADO {
         NUMBER ESTADO_KEY PK
         CHAR ESTADO_ABREV UK
-        VARCHAR2 ESTADO_FIPS
         VARCHAR2 ESTADO_NOMBRE
-        VARCHAR2 DIVISION
         VARCHAR2 REGION
     }
     DIM_FABRICANTE {
@@ -86,15 +70,11 @@ erDiagram
         NUMBER ESPECIALIDAD_KEY FK
         NUMBER GEOGRAFIA_KEY FK
         NUMBER TOT_RECETAS
-        NUMBER TOT_SURTIDOS_30D
         NUMBER TOT_DIAS_SUMINISTRO
         NUMBER COSTO_TOTAL
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GE65_TOT_RECETAS
-        NUMBER GE65_SURTIDOS_30D
-        NUMBER GE65_DIAS_SUMINISTRO
-        NUMBER GE65_COSTO_TOTAL
-        NUMBER GE65_BENEFICIARIOS
+        NUMBER GE65_RECETAS
+        NUMBER GE65_COSTO
     }
     FACT_PERFIL_PRESCRIPTOR {
         NUMBER TIEMPO_KEY FK
@@ -102,58 +82,13 @@ erDiagram
         NUMBER ESPECIALIDAD_KEY FK
         NUMBER GEOGRAFIA_KEY FK
         NUMBER TOT_RECETAS
-        NUMBER TOT_SURTIDOS_30D
-        NUMBER TOT_DIAS_SUMINISTRO
         NUMBER COSTO_TOTAL
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GE65_TOT_RECETAS
-        NUMBER GE65_COSTO_TOTAL
-        NUMBER GE65_BENEFICIARIOS
-        NUMBER MARCA_RECETAS
-        NUMBER MARCA_COSTO
-        NUMBER GENERICO_RECETAS
-        NUMBER GENERICO_COSTO
-        NUMBER OTRO_RECETAS
-        NUMBER OTRO_COSTO
-        NUMBER MAPD_RECETAS
-        NUMBER MAPD_COSTO
-        NUMBER PDP_RECETAS
-        NUMBER PDP_COSTO
-        NUMBER LIS_RECETAS
-        NUMBER LIS_COSTO
-        NUMBER NOLIS_RECETAS
-        NUMBER NOLIS_COSTO
-        NUMBER OPIOIDE_RECETAS
-        NUMBER OPIOIDE_COSTO
-        NUMBER OPIOIDE_DIAS_SUMINISTRO
-        NUMBER OPIOIDE_BENEFICIARIOS
-        NUMBER OPIOIDE_TASA
-        NUMBER OPIOIDE_LA_RECETAS
-        NUMBER OPIOIDE_LA_COSTO
-        NUMBER OPIOIDE_LA_DIAS_SUMINISTRO
-        NUMBER OPIOIDE_LA_BENEFICIARIOS
-        NUMBER OPIOIDE_LA_TASA
-        NUMBER ANTIBIOTICO_RECETAS
-        NUMBER ANTIBIOTICO_COSTO
-        NUMBER ANTIBIOTICO_BENEFICIARIOS
-        NUMBER ANTIPSIC_GE65_RECETAS
-        NUMBER ANTIPSIC_GE65_COSTO
-        NUMBER ANTIPSIC_GE65_BENEFICIARIOS
+        NUMBER RECETAS_MARCA
+        NUMBER RECETAS_GENERICO
+        NUMBER RECETAS_OPIOIDE
+        NUMBER RECETAS_ANTIBIOTICO
         NUMBER BENE_EDAD_PROMEDIO
-        NUMBER BENE_MENOR_65
-        NUMBER BENE_65_74
-        NUMBER BENE_75_84
-        NUMBER BENE_MAYOR_84
-        NUMBER BENE_MUJERES
-        NUMBER BENE_HOMBRES
-        NUMBER BENE_RAZA_BLANCA
-        NUMBER BENE_RAZA_NEGRA
-        NUMBER BENE_RAZA_ASIATICA_PI
-        NUMBER BENE_HISPANOS
-        NUMBER BENE_NATIVOS
-        NUMBER BENE_RAZA_OTRA
-        NUMBER BENE_DUALES
-        NUMBER BENE_NO_DUALES
         NUMBER BENE_RIESGO_PROMEDIO
     }
     FACT_PRESCRIPCION_ESTADO {
@@ -162,13 +97,8 @@ erDiagram
         NUMBER ESTADO_KEY FK
         NUMBER TOT_PRESCRIPTORES
         NUMBER TOT_RECETAS
-        NUMBER TOT_SURTIDOS_30D
         NUMBER COSTO_TOTAL
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GE65_TOT_RECETAS
-        NUMBER GE65_SURTIDOS_30D
-        NUMBER GE65_COSTO_TOTAL
-        NUMBER GE65_BENEFICIARIOS
         NUMBER COPAGO_LIS
         NUMBER COPAGO_NO_LIS
     }
@@ -180,20 +110,17 @@ erDiagram
         NUMBER UNIDADES_DOSIS
         NUMBER TOT_RECETAS
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GASTO_PROM_UNIDAD
-        NUMBER GASTO_PROM_RECETA
-        NUMBER GASTO_PROM_BENEFICIARIO
-        NUMBER FLAG_ATIPICO
     }
 ```
 
 ## Decisiones de diseño
 
 - **Claves sustitutas** (`*_KEY`) en todas las dimensiones; la clave natural queda como atributo único (por ejemplo `NPI`). `DIM_TIEMPO` usa el año como clave.
-- **Dimensiones desnormalizadas:** cada dimensión guarda toda su jerarquía en una sola tabla (por ejemplo, `DIM_GEOGRAFIA` tiene ciudad, estado, división y región). Es el diseño más simple de consultar.
+- **Dimensiones desnormalizadas:** cada dimensión guarda toda su jerarquía en una sola tabla (por ejemplo, `DIM_GEOGRAFIA` tiene ciudad, estado y región). Es el diseño más simple de consultar.
 - **`DIM_ESTADO` es una dimensión reducida** de `DIM_GEOGRAFIA`: tiene los mismos atributos a nivel estado. `FACT_PRESCRIPCION_ESTADO` no tiene ciudad, por eso no puede usar `DIM_GEOGRAFIA`.
-- **Clase terapéutica** (opioide, opioide de acción prolongada, antibiótico, antipsicótico): viene de las banderas del archivo Geography and Drug y se guarda en `DIM_MEDICAMENTO`.
+- **Clase terapéutica** (opioide, antibiótico, antipsicótico u otro): se deriva de las banderas del archivo Geography and Drug y se guarda como un solo atributo en `DIM_MEDICAMENTO`.
 - **`ES_GENERICO`:** derivado en el ETL (`S` si marca = genérico). En una muestra de 2 M filas, el 69 % de las recetas son genéricos.
-- **Zona rural/urbana:** derivada del código RUCA del prescriptor.
+- **Zona rural/urbana:** derivada del código RUCA del prescriptor; solo se guarda la zona, no el código.
 - **Valores suprimidos** por CMS (`#`, `*`, vacío): se cargan como `NULL`, no como cero, para no falsear las sumas.
-- **Medidas no aditivas** (`*_TASA`, `*_PROMEDIO`, `GASTO_PROM_*`): en Power BI se recalculan a partir de las medidas aditivas o se promedian; nunca se suman.
+- **Solo medidas útiles:** cada hecho guarda las medidas que responden las preguntas de negocio. Los promedios que se pueden calcular (costo por receta, gasto por unidad) no se almacenan: se calculan en Power BI.
+- **Medidas no aditivas** (`BENE_EDAD_PROMEDIO`, `BENE_RIESGO_PROMEDIO`): en Power BI se promedian, nunca se suman.

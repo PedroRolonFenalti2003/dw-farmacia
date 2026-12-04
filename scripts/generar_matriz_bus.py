@@ -1,4 +1,4 @@
-"""Genera docs/01_matriz_bus.xlsx desde los datos de docs/01_matriz_bus.md (versión 2)."""
+"""Genera docs/01_matriz_bus.xlsx desde los datos de docs/01_matriz_bus.md (versión 3)."""
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -15,14 +15,12 @@ HECHOS = [
      "Prescriptor × medicamento × año", "1",
      {"DIM_TIEMPO", "DIM_MEDICAMENTO", "DIM_PRESCRIPTOR", "DIM_ESPECIALIDAD", "DIM_GEOGRAFIA"},
      {"DIM_ESTADO"},
-     "Recetas, surtidos de 30 días, días de suministro, costo, beneficiarios; "
-     "mismas medidas para 65+"),
+     "Recetas, días de suministro, costo, beneficiarios; recetas y costo de pacientes de 65+"),
     ("Perfil del prescriptor", "FACT_PERFIL_PRESCRIPTOR",
      "Prescriptor × año", "2",
      {"DIM_TIEMPO", "DIM_PRESCRIPTOR", "DIM_ESPECIALIDAD", "DIM_GEOGRAFIA"},
      {"DIM_ESTADO"},
-     "Recetas y costo por marca / genérico / otros, por plan (MAPD/PDP), por subsidio (LIS); "
-     "opioides, antibióticos, antipsicóticos; perfil de pacientes (edad, sexo, raza, duales, riesgo)"),
+     "Recetas, costo, beneficiarios; recetas de marca, genérico, opioide y antibiótico; edad y riesgo promedio de los pacientes"),
     ("Prescripción por estado", "FACT_PRESCRIPCION_ESTADO",
      "Estado × medicamento × año", "3",
      {"DIM_TIEMPO", "DIM_MEDICAMENTO", "DIM_ESTADO"}, set(),
@@ -30,22 +28,19 @@ HECHOS = [
     ("Gasto en medicamentos", "FACT_GASTO_MEDICAMENTO",
      "Medicamento × fabricante × año", "4",
      {"DIM_TIEMPO", "DIM_MEDICAMENTO", "DIM_FABRICANTE"}, set(),
-     "Gasto total, unidades de dosis, recetas, beneficiarios, gasto promedio por unidad / receta / beneficiario"),
+     "Gasto total, unidades de dosis, recetas, beneficiarios"),
 ]
 
 # (dimensión, atributos, jerarquía)
 DIMENSIONES = [
     ("DIM_TIEMPO", "Año", "Año"),
-    ("DIM_MEDICAMENTO",
-     "Marca, genérico, es genérico, clase terapéutica (opioide, opioide de acción prolongada, antibiótico, antipsicótico)",
-     "Marca → Genérico; Marca → Clase terapéutica"),
-    ("DIM_PRESCRIPTOR",
-     "NPI, apellido u organización, nombre, inicial, credencial, tipo de entidad, código postal, país, código RUCA, zona",
-     "Prescriptor → RUCA → Zona"),
-    ("DIM_ESPECIALIDAD", "Especialidad, fuente, categoría", "Especialidad → Categoría"),
-    ("DIM_GEOGRAFIA", "Ciudad, estado, FIPS, nombre del estado, división, región",
-     "Ciudad → Estado → División → Región"),
-    ("DIM_ESTADO", "Estado, FIPS, nombre, división, región", "Estado → División → Región"),
+    ("DIM_MEDICAMENTO", "Marca, genérico, es genérico, clase terapéutica (opioide, antibiótico, antipsicótico, otro)",
+     "Marca → Genérico; Marca → Clase"),
+    ("DIM_PRESCRIPTOR", "NPI, nombre completo, credencial, zona (metropolitana, micropolitana, pueblo pequeño, rural)",
+     "Prescriptor → Zona"),
+    ("DIM_ESPECIALIDAD", "Especialidad, categoría", "Especialidad → Categoría"),
+    ("DIM_GEOGRAFIA", "Ciudad, estado, nombre del estado, región", "Ciudad → Estado → Región"),
+    ("DIM_ESTADO", "Estado, nombre, región", "Estado → Región"),
     ("DIM_FABRICANTE", "Nombre del fabricante", "Fabricante"),
 ]
 

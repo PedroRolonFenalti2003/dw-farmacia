@@ -1,9 +1,9 @@
 # Hito A/B — Modelo copo de nieve
 
-**Proyecto:** DW Farmacia (Medicare Part D) · **Autor:** Pedro Rolon Fenalti · **Fecha:** 2026-12-03 (versión 2, enriquecida)
+**Proyecto:** DW Farmacia (Medicare Part D) · **Autor:** Pedro Rolon Fenalti · **Fecha:** 2026-12-03 (versión 3)
 
 Es el modelo que se implementa físicamente en Oracle XE 11.2.
-Fuente editable para dbdiagram.io: [`dbml/02_modelo_copo_nieve.dbml`](dbml/02_modelo_copo_nieve.dbml). 4 tablas de hechos y 14 tablas de dimensión.
+Fuente editable para dbdiagram.io: [`dbml/02_modelo_copo_nieve.dbml`](dbml/02_modelo_copo_nieve.dbml). 4 tablas de hechos y 12 tablas de dimensión.
 
 ## Diagrama
 
@@ -11,14 +11,12 @@ Fuente editable para dbdiagram.io: [`dbml/02_modelo_copo_nieve.dbml`](dbml/02_mo
 erDiagram
     DIM_GENERICO ||--o{ DIM_MEDICAMENTO : ""
     DIM_CLASE_TERAPEUTICA ||--o{ DIM_MEDICAMENTO : ""
-    DIM_REGION ||--o{ DIM_DIVISION : ""
-    DIM_DIVISION ||--o{ DIM_ESTADO : ""
+    DIM_REGION ||--o{ DIM_ESTADO : ""
     DIM_ESTADO ||--o{ DIM_CIUDAD : ""
-    DIM_ZONA ||--o{ DIM_RUCA : ""
     DIM_CATEGORIA_ESPECIALIDAD ||--o{ DIM_ESPECIALIDAD : ""
     DIM_ESPECIALIDAD ||--o{ DIM_PRESCRIPTOR : ""
     DIM_CIUDAD ||--o{ DIM_PRESCRIPTOR : ""
-    DIM_RUCA ||--o{ DIM_PRESCRIPTOR : ""
+    DIM_ZONA ||--o{ DIM_PRESCRIPTOR : ""
     DIM_TIEMPO ||--o{ FACT_PRESCRIPCION : ""
     DIM_MEDICAMENTO ||--o{ FACT_PRESCRIPCION : ""
     DIM_PRESCRIPTOR ||--o{ FACT_PRESCRIPCION : ""
@@ -40,11 +38,7 @@ erDiagram
     }
     DIM_CLASE_TERAPEUTICA {
         NUMBER CLASE_KEY PK
-        VARCHAR2 CLASE_DESC
-        CHAR ES_OPIOIDE
-        CHAR ES_OPIOIDE_LA
-        CHAR ES_ANTIBIOTICO
-        CHAR ES_ANTIPSICOTICO
+        VARCHAR2 CLASE_DESC UK
     }
     DIM_MEDICAMENTO {
         NUMBER MEDICAMENTO_KEY PK
@@ -57,17 +51,11 @@ erDiagram
         NUMBER REGION_KEY PK
         VARCHAR2 REGION UK
     }
-    DIM_DIVISION {
-        NUMBER DIVISION_KEY PK
-        VARCHAR2 DIVISION UK
-        NUMBER REGION_KEY FK
-    }
     DIM_ESTADO {
         NUMBER ESTADO_KEY PK
         CHAR ESTADO_ABREV UK
-        VARCHAR2 ESTADO_FIPS
         VARCHAR2 ESTADO_NOMBRE
-        NUMBER DIVISION_KEY FK
+        NUMBER REGION_KEY FK
     }
     DIM_CIUDAD {
         NUMBER CIUDAD_KEY PK
@@ -78,35 +66,23 @@ erDiagram
         NUMBER ZONA_KEY PK
         VARCHAR2 ZONA UK
     }
-    DIM_RUCA {
-        NUMBER RUCA_KEY PK
-        VARCHAR2 RUCA_COD UK
-        VARCHAR2 RUCA_DESC
-        NUMBER ZONA_KEY FK
-    }
     DIM_CATEGORIA_ESPECIALIDAD {
         NUMBER CATEGORIA_KEY PK
         VARCHAR2 CATEGORIA UK
     }
     DIM_ESPECIALIDAD {
         NUMBER ESPECIALIDAD_KEY PK
-        VARCHAR2 ESPECIALIDAD
-        VARCHAR2 FUENTE_ESPECIALIDAD
+        VARCHAR2 ESPECIALIDAD UK
         NUMBER CATEGORIA_KEY FK
     }
     DIM_PRESCRIPTOR {
         NUMBER PRESCRIPTOR_KEY PK
         NUMBER NPI UK
-        VARCHAR2 APELLIDO_ORG
-        VARCHAR2 NOMBRE
-        VARCHAR2 INICIAL
+        VARCHAR2 NOMBRE_COMPLETO
         VARCHAR2 CREDENCIAL
-        VARCHAR2 TIPO_ENTIDAD
-        VARCHAR2 CODIGO_POSTAL
-        VARCHAR2 PAIS
         NUMBER ESPECIALIDAD_KEY FK
         NUMBER CIUDAD_KEY FK
-        NUMBER RUCA_KEY FK
+        NUMBER ZONA_KEY FK
     }
     DIM_FABRICANTE {
         NUMBER FABRICANTE_KEY PK
@@ -117,72 +93,23 @@ erDiagram
         NUMBER MEDICAMENTO_KEY FK
         NUMBER PRESCRIPTOR_KEY FK
         NUMBER TOT_RECETAS
-        NUMBER TOT_SURTIDOS_30D
         NUMBER TOT_DIAS_SUMINISTRO
         NUMBER COSTO_TOTAL
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GE65_TOT_RECETAS
-        NUMBER GE65_SURTIDOS_30D
-        NUMBER GE65_DIAS_SUMINISTRO
-        NUMBER GE65_COSTO_TOTAL
-        NUMBER GE65_BENEFICIARIOS
+        NUMBER GE65_RECETAS
+        NUMBER GE65_COSTO
     }
     FACT_PERFIL_PRESCRIPTOR {
         NUMBER TIEMPO_KEY FK
         NUMBER PRESCRIPTOR_KEY FK
         NUMBER TOT_RECETAS
-        NUMBER TOT_SURTIDOS_30D
-        NUMBER TOT_DIAS_SUMINISTRO
         NUMBER COSTO_TOTAL
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GE65_TOT_RECETAS
-        NUMBER GE65_COSTO_TOTAL
-        NUMBER GE65_BENEFICIARIOS
-        NUMBER MARCA_RECETAS
-        NUMBER MARCA_COSTO
-        NUMBER GENERICO_RECETAS
-        NUMBER GENERICO_COSTO
-        NUMBER OTRO_RECETAS
-        NUMBER OTRO_COSTO
-        NUMBER MAPD_RECETAS
-        NUMBER MAPD_COSTO
-        NUMBER PDP_RECETAS
-        NUMBER PDP_COSTO
-        NUMBER LIS_RECETAS
-        NUMBER LIS_COSTO
-        NUMBER NOLIS_RECETAS
-        NUMBER NOLIS_COSTO
-        NUMBER OPIOIDE_RECETAS
-        NUMBER OPIOIDE_COSTO
-        NUMBER OPIOIDE_DIAS_SUMINISTRO
-        NUMBER OPIOIDE_BENEFICIARIOS
-        NUMBER OPIOIDE_TASA
-        NUMBER OPIOIDE_LA_RECETAS
-        NUMBER OPIOIDE_LA_COSTO
-        NUMBER OPIOIDE_LA_DIAS_SUMINISTRO
-        NUMBER OPIOIDE_LA_BENEFICIARIOS
-        NUMBER OPIOIDE_LA_TASA
-        NUMBER ANTIBIOTICO_RECETAS
-        NUMBER ANTIBIOTICO_COSTO
-        NUMBER ANTIBIOTICO_BENEFICIARIOS
-        NUMBER ANTIPSIC_GE65_RECETAS
-        NUMBER ANTIPSIC_GE65_COSTO
-        NUMBER ANTIPSIC_GE65_BENEFICIARIOS
+        NUMBER RECETAS_MARCA
+        NUMBER RECETAS_GENERICO
+        NUMBER RECETAS_OPIOIDE
+        NUMBER RECETAS_ANTIBIOTICO
         NUMBER BENE_EDAD_PROMEDIO
-        NUMBER BENE_MENOR_65
-        NUMBER BENE_65_74
-        NUMBER BENE_75_84
-        NUMBER BENE_MAYOR_84
-        NUMBER BENE_MUJERES
-        NUMBER BENE_HOMBRES
-        NUMBER BENE_RAZA_BLANCA
-        NUMBER BENE_RAZA_NEGRA
-        NUMBER BENE_RAZA_ASIATICA_PI
-        NUMBER BENE_HISPANOS
-        NUMBER BENE_NATIVOS
-        NUMBER BENE_RAZA_OTRA
-        NUMBER BENE_DUALES
-        NUMBER BENE_NO_DUALES
         NUMBER BENE_RIESGO_PROMEDIO
     }
     FACT_PRESCRIPCION_ESTADO {
@@ -191,13 +118,8 @@ erDiagram
         NUMBER ESTADO_KEY FK
         NUMBER TOT_PRESCRIPTORES
         NUMBER TOT_RECETAS
-        NUMBER TOT_SURTIDOS_30D
         NUMBER COSTO_TOTAL
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GE65_TOT_RECETAS
-        NUMBER GE65_SURTIDOS_30D
-        NUMBER GE65_COSTO_TOTAL
-        NUMBER GE65_BENEFICIARIOS
         NUMBER COPAGO_LIS
         NUMBER COPAGO_NO_LIS
     }
@@ -209,10 +131,6 @@ erDiagram
         NUMBER UNIDADES_DOSIS
         NUMBER TOT_RECETAS
         NUMBER TOT_BENEFICIARIOS
-        NUMBER GASTO_PROM_UNIDAD
-        NUMBER GASTO_PROM_RECETA
-        NUMBER GASTO_PROM_BENEFICIARIO
-        NUMBER FLAG_ATIPICO
     }
 ```
 
@@ -221,9 +139,9 @@ erDiagram
 | Dimensión en la estrella | Tablas en el copo de nieve | Jerarquía normalizada |
 |---|---|---|
 | `DIM_MEDICAMENTO` | `DIM_MEDICAMENTO` → `DIM_GENERICO`; `DIM_MEDICAMENTO` → `DIM_CLASE_TERAPEUTICA` | Marca → Genérico; Marca → Clase |
-| `DIM_GEOGRAFIA` y `DIM_ESTADO` | `DIM_CIUDAD` → `DIM_ESTADO` → `DIM_DIVISION` → `DIM_REGION` | Ciudad → Estado → División → Región |
+| `DIM_GEOGRAFIA` y `DIM_ESTADO` | `DIM_CIUDAD` → `DIM_ESTADO` → `DIM_REGION` | Ciudad → Estado → Región |
 | `DIM_ESPECIALIDAD` | `DIM_ESPECIALIDAD` → `DIM_CATEGORIA_ESPECIALIDAD` | Especialidad → Categoría |
-| `DIM_PRESCRIPTOR` | `DIM_PRESCRIPTOR` → `DIM_RUCA` → `DIM_ZONA`; además → `DIM_ESPECIALIDAD` y → `DIM_CIUDAD` | Prescriptor → RUCA → Zona |
+| `DIM_PRESCRIPTOR` | `DIM_PRESCRIPTOR` → `DIM_ZONA`; además → `DIM_ESPECIALIDAD` y → `DIM_CIUDAD` | Prescriptor → Zona |
 | `DIM_TIEMPO`, `DIM_FABRICANTE` | Igual | Sin jerarquía en la fuente |
 
 - **Por qué la especialidad y la ciudad cuelgan del prescriptor:** en la fuente, cada NPI tiene una sola especialidad y una sola ciudad (verificado en una muestra de 2 millones de filas, 81.238 prescriptores, 0 casos con más de un valor). La relación es de muchos a uno y se puede normalizar sin perder información.

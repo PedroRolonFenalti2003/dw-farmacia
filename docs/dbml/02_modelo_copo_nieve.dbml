@@ -1,17 +1,17 @@
-// Modelo COPO DE NIEVE (enriquecido) — DW Farmacia (Medicare Part D)
+// Modelo COPO DE NIEVE — DW Farmacia (Medicare Part D)
 // Pegar en https://dbdiagram.io para ver el diagrama.
 // Es el modelo que se implementa físicamente en Oracle XE 11.2.
-// 4 tablas de hechos, 14 tablas de dimensión.
-// Jerarquías normalizadas:
+// 4 tablas de hechos, 12 tablas de dimensión. Solo columnas útiles para el análisis.
+// Jerarquías:
 //   Medicamento -> Genérico ; Medicamento -> Clase terapéutica
-//   Prescriptor -> Especialidad -> Categoría de especialidad
-//   Prescriptor -> Ciudad -> Estado -> División -> Región
-//   Prescriptor -> RUCA -> Zona
+//   Prescriptor -> Especialidad -> Categoría
+//   Prescriptor -> Ciudad -> Estado -> Región
+//   Prescriptor -> Zona (rural/urbana)
 // Valores suprimidos por CMS ('#', '*', vacío) se cargan como NULL.
 
 Project DW_Farmacia_Copo_Nieve {
   database_type: 'Oracle'
-  Note: 'Copo de nieve: 4 hechos, 14 dimensiones (Kimball)'
+  Note: 'Copo de nieve: 4 hechos, 12 dimensiones (Kimball)'
 }
 
 // ================= DIMENSIONES =================
@@ -21,22 +21,14 @@ Table DIM_TIEMPO {
   ANIO       NUMBER(4) [not null]
 }
 
-// ---- Medicamento ----
 Table DIM_GENERICO {
   GENERICO_KEY    NUMBER(10)    [pk, increment]
   NOMBRE_GENERICO VARCHAR2(100) [unique, not null, note: 'Gnrc_Name']
 }
 
 Table DIM_CLASE_TERAPEUTICA {
-  CLASE_KEY        NUMBER(10)   [pk, increment]
-  CLASE_DESC       VARCHAR2(40) [not null, note: 'Opioide LA / Opioide / Antibiótico / Antipsicótico / Otro']
-  ES_OPIOIDE       CHAR(1)      [not null, note: 'Opioid_Drug_Flag']
-  ES_OPIOIDE_LA    CHAR(1)      [not null, note: 'Opioid_LA_Drug_Flag (acción prolongada)']
-  ES_ANTIBIOTICO   CHAR(1)      [not null, note: 'Antbtc_Drug_Flag']
-  ES_ANTIPSICOTICO CHAR(1)      [not null, note: 'Antpsyct_Drug_Flag']
-  indexes {
-    (ES_OPIOIDE, ES_OPIOIDE_LA, ES_ANTIBIOTICO, ES_ANTIPSICOTICO) [unique, name: 'UK_CLASE']
-  }
+  CLASE_KEY  NUMBER(10)   [pk, increment]
+  CLASE_DESC VARCHAR2(40) [unique, not null, note: 'Opioide / Antibiótico / Antipsicótico / Otro']
 }
 
 Table DIM_MEDICAMENTO {
@@ -50,24 +42,16 @@ Table DIM_MEDICAMENTO {
   }
 }
 
-// ---- Geografía ----
 Table DIM_REGION {
   REGION_KEY NUMBER(10)   [pk, increment]
-  REGION     VARCHAR2(30) [unique, not null, note: 'Census: Northeast, Midwest, South, West, Territories...']
-}
-
-Table DIM_DIVISION {
-  DIVISION_KEY NUMBER(10)   [pk, increment]
-  DIVISION     VARCHAR2(30) [unique, not null, note: 'Census division']
-  REGION_KEY   NUMBER(10)   [not null]
+  REGION     VARCHAR2(30) [unique, not null, note: 'Census: Northeast, Midwest, South, West']
 }
 
 Table DIM_ESTADO {
   ESTADO_KEY    NUMBER(10)   [pk, increment]
   ESTADO_ABREV  CHAR(2)      [unique, not null, note: 'Prscrbr_State_Abrvtn']
-  ESTADO_FIPS   VARCHAR2(2)  [note: 'Prscrbr_State_FIPS']
-  ESTADO_NOMBRE VARCHAR2(40) [not null, note: 'data/ref/estados_regiones.csv']
-  DIVISION_KEY  NUMBER(10)   [not null]
+  ESTADO_NOMBRE VARCHAR2(40) [not null]
+  REGION_KEY    NUMBER(10)   [not null]
 }
 
 Table DIM_CIUDAD {
@@ -79,48 +63,30 @@ Table DIM_CIUDAD {
   }
 }
 
-// ---- Ruralidad ----
 Table DIM_ZONA {
   ZONA_KEY NUMBER(10)   [pk, increment]
-  ZONA     VARCHAR2(30) [unique, not null, note: 'Metropolitana / Micropolitana / Pueblo pequeño / Rural / Desconocida']
+  ZONA     VARCHAR2(30) [unique, not null, note: 'Metropolitana / Micropolitana / Pueblo pequeño / Rural (desde Prscrbr_RUCA)']
 }
 
-Table DIM_RUCA {
-  RUCA_KEY  NUMBER(10)    [pk, increment]
-  RUCA_COD  VARCHAR2(5)   [unique, not null, note: 'Prscrbr_RUCA (1–10, decimales, 99)']
-  RUCA_DESC VARCHAR2(200) [note: 'Prscrbr_RUCA_Desc']
-  ZONA_KEY  NUMBER(10)    [not null, note: 'Parte entera: 1–3 Metro, 4–6 Micro, 7–9 Pueblo, 10 Rural, 99 Desconocida']
-}
-
-// ---- Prescriptor ----
 Table DIM_CATEGORIA_ESPECIALIDAD {
   CATEGORIA_KEY NUMBER(10)   [pk, increment]
-  CATEGORIA     VARCHAR2(40) [unique, not null, note: 'data/ref/especialidad_categoria.csv (12 categorías)']
+  CATEGORIA     VARCHAR2(40) [unique, not null]
 }
 
 Table DIM_ESPECIALIDAD {
-  ESPECIALIDAD_KEY    NUMBER(10)    [pk, increment]
-  ESPECIALIDAD        VARCHAR2(100) [not null, note: 'Prscrbr_Type']
-  FUENTE_ESPECIALIDAD VARCHAR2(30)  [not null, note: 'Prscrbr_Type_Src']
-  CATEGORIA_KEY       NUMBER(10)    [not null]
-  indexes {
-    (ESPECIALIDAD, FUENTE_ESPECIALIDAD) [unique, name: 'UK_ESPECIALIDAD']
-  }
+  ESPECIALIDAD_KEY NUMBER(10)    [pk, increment]
+  ESPECIALIDAD     VARCHAR2(100) [unique, not null, note: 'Prscrbr_Type']
+  CATEGORIA_KEY    NUMBER(10)    [not null]
 }
 
 Table DIM_PRESCRIPTOR {
   PRESCRIPTOR_KEY  NUMBER(10)    [pk, increment]
   NPI              NUMBER(10)    [unique, not null, note: 'Prscrbr_NPI']
-  APELLIDO_ORG     VARCHAR2(100) [note: 'Prscrbr_Last_Org_Name']
-  NOMBRE           VARCHAR2(50)  [note: 'Prscrbr_First_Name']
-  INICIAL          VARCHAR2(5)   [note: 'Prscrbr_MI']
-  CREDENCIAL       VARCHAR2(40)  [note: 'Prscrbr_Crdntls normalizada (MD, DO, NP, PA-C...)']
-  TIPO_ENTIDAD     VARCHAR2(15)  [not null, note: 'Prscrbr_Ent_Cd: I=Individual, O=Organización']
-  CODIGO_POSTAL    VARCHAR2(5)   [note: 'Prscrbr_Zip5']
-  PAIS             VARCHAR2(2)   [note: 'Prscrbr_Cntry']
+  NOMBRE_COMPLETO  VARCHAR2(150) [note: 'Prscrbr_First_Name + Prscrbr_Last_Org_Name']
+  CREDENCIAL       VARCHAR2(40)  [note: 'Prscrbr_Crdntls (MD, DO, NP, PA-C...)']
   ESPECIALIDAD_KEY NUMBER(10)    [not null]
   CIUDAD_KEY       NUMBER(10)    [not null]
-  RUCA_KEY         NUMBER(10)    [not null]
+  ZONA_KEY         NUMBER(10)    [not null]
 }
 
 Table DIM_FABRICANTE {
@@ -131,19 +97,15 @@ Table DIM_FABRICANTE {
 // ================= HECHOS =================
 
 Table FACT_PRESCRIPCION {
-  TIEMPO_KEY           NUMBER(4)    [not null]
-  MEDICAMENTO_KEY      NUMBER(10)   [not null]
-  PRESCRIPTOR_KEY      NUMBER(10)   [not null]
-  TOT_RECETAS          NUMBER(10)   [note: 'Tot_Clms']
-  TOT_SURTIDOS_30D     NUMBER(12,1) [note: 'Tot_30day_Fills']
-  TOT_DIAS_SUMINISTRO  NUMBER(12)   [note: 'Tot_Day_Suply']
-  COSTO_TOTAL          NUMBER(14,2) [note: 'Tot_Drug_Cst']
-  TOT_BENEFICIARIOS    NUMBER(10)   [note: 'Tot_Benes']
-  GE65_TOT_RECETAS     NUMBER(10)
-  GE65_SURTIDOS_30D    NUMBER(12,1)
-  GE65_DIAS_SUMINISTRO NUMBER(12)
-  GE65_COSTO_TOTAL     NUMBER(14,2)
-  GE65_BENEFICIARIOS   NUMBER(10)
+  TIEMPO_KEY          NUMBER(4)    [not null]
+  MEDICAMENTO_KEY     NUMBER(10)   [not null]
+  PRESCRIPTOR_KEY     NUMBER(10)   [not null]
+  TOT_RECETAS         NUMBER(10)   [note: 'Tot_Clms']
+  TOT_DIAS_SUMINISTRO NUMBER(12)   [note: 'Tot_Day_Suply']
+  COSTO_TOTAL         NUMBER(14,2) [note: 'Tot_Drug_Cst']
+  TOT_BENEFICIARIOS   NUMBER(10)   [note: 'Tot_Benes']
+  GE65_RECETAS        NUMBER(10)   [note: 'GE65_Tot_Clms (65 años o más)']
+  GE65_COSTO          NUMBER(14,2) [note: 'GE65_Tot_Drug_Cst']
   indexes {
     (TIEMPO_KEY, MEDICAMENTO_KEY, PRESCRIPTOR_KEY) [pk]
   }
@@ -151,62 +113,17 @@ Table FACT_PRESCRIPCION {
 }
 
 Table FACT_PERFIL_PRESCRIPTOR {
-  TIEMPO_KEY                  NUMBER(4)    [not null]
-  PRESCRIPTOR_KEY             NUMBER(10)   [not null]
-  TOT_RECETAS                 NUMBER(10)
-  TOT_SURTIDOS_30D            NUMBER(12,1)
-  TOT_DIAS_SUMINISTRO         NUMBER(12)
-  COSTO_TOTAL                 NUMBER(14,2)
-  TOT_BENEFICIARIOS           NUMBER(10)
-  GE65_TOT_RECETAS            NUMBER(10)
-  GE65_COSTO_TOTAL            NUMBER(14,2)
-  GE65_BENEFICIARIOS          NUMBER(10)
-  MARCA_RECETAS               NUMBER(10)   [note: 'Brnd_Tot_Clms']
-  MARCA_COSTO                 NUMBER(14,2) [note: 'Brnd_Tot_Drug_Cst']
-  GENERICO_RECETAS            NUMBER(10)   [note: 'Gnrc_Tot_Clms']
-  GENERICO_COSTO              NUMBER(14,2) [note: 'Gnrc_Tot_Drug_Cst']
-  OTRO_RECETAS                NUMBER(10)   [note: 'Othr_Tot_Clms']
-  OTRO_COSTO                  NUMBER(14,2) [note: 'Othr_Tot_Drug_Cst']
-  MAPD_RECETAS                NUMBER(10)   [note: 'Plan Medicare Advantage']
-  MAPD_COSTO                  NUMBER(14,2)
-  PDP_RECETAS                 NUMBER(10)   [note: 'Plan solo medicamentos']
-  PDP_COSTO                   NUMBER(14,2)
-  LIS_RECETAS                 NUMBER(10)   [note: 'Con subsidio de bajos ingresos']
-  LIS_COSTO                   NUMBER(14,2)
-  NOLIS_RECETAS               NUMBER(10)
-  NOLIS_COSTO                 NUMBER(14,2)
-  OPIOIDE_RECETAS             NUMBER(10)
-  OPIOIDE_COSTO               NUMBER(14,2)
-  OPIOIDE_DIAS_SUMINISTRO     NUMBER(12)
-  OPIOIDE_BENEFICIARIOS       NUMBER(10)
-  OPIOIDE_TASA                NUMBER(8,4)  [note: 'Opioid_Prscrbr_Rate (%) — no aditiva']
-  OPIOIDE_LA_RECETAS          NUMBER(10)
-  OPIOIDE_LA_COSTO            NUMBER(14,2)
-  OPIOIDE_LA_DIAS_SUMINISTRO  NUMBER(12)
-  OPIOIDE_LA_BENEFICIARIOS    NUMBER(10)
-  OPIOIDE_LA_TASA             NUMBER(8,4)  [note: 'no aditiva']
-  ANTIBIOTICO_RECETAS         NUMBER(10)
-  ANTIBIOTICO_COSTO           NUMBER(14,2)
-  ANTIBIOTICO_BENEFICIARIOS   NUMBER(10)
-  ANTIPSIC_GE65_RECETAS       NUMBER(10)
-  ANTIPSIC_GE65_COSTO         NUMBER(14,2)
-  ANTIPSIC_GE65_BENEFICIARIOS NUMBER(10)
-  BENE_EDAD_PROMEDIO          NUMBER(6,2)  [note: 'no aditiva']
-  BENE_MENOR_65               NUMBER(10)
-  BENE_65_74                  NUMBER(10)
-  BENE_75_84                  NUMBER(10)
-  BENE_MAYOR_84               NUMBER(10)
-  BENE_MUJERES                NUMBER(10)
-  BENE_HOMBRES                NUMBER(10)
-  BENE_RAZA_BLANCA            NUMBER(10)
-  BENE_RAZA_NEGRA             NUMBER(10)
-  BENE_RAZA_ASIATICA_PI       NUMBER(10)
-  BENE_HISPANOS               NUMBER(10)
-  BENE_NATIVOS                NUMBER(10)
-  BENE_RAZA_OTRA              NUMBER(10)
-  BENE_DUALES                 NUMBER(10)   [note: 'Medicare + Medicaid']
-  BENE_NO_DUALES              NUMBER(10)
-  BENE_RIESGO_PROMEDIO        NUMBER(8,4)  [note: 'Bene_Avg_Risk_Scre — no aditiva']
+  TIEMPO_KEY           NUMBER(4)    [not null]
+  PRESCRIPTOR_KEY      NUMBER(10)   [not null]
+  TOT_RECETAS          NUMBER(10)   [note: 'Tot_Clms']
+  COSTO_TOTAL          NUMBER(14,2) [note: 'Tot_Drug_Cst']
+  TOT_BENEFICIARIOS    NUMBER(10)   [note: 'Tot_Benes']
+  RECETAS_MARCA        NUMBER(10)   [note: 'Brnd_Tot_Clms']
+  RECETAS_GENERICO     NUMBER(10)   [note: 'Gnrc_Tot_Clms']
+  RECETAS_OPIOIDE      NUMBER(10)   [note: 'Opioid_Tot_Clms']
+  RECETAS_ANTIBIOTICO  NUMBER(10)   [note: 'Antbtc_Tot_Clms']
+  BENE_EDAD_PROMEDIO   NUMBER(6,2)  [note: 'Bene_Avg_Age — no aditiva']
+  BENE_RIESGO_PROMEDIO NUMBER(8,4)  [note: 'Bene_Avg_Risk_Scre — no aditiva']
   indexes {
     (TIEMPO_KEY, PRESCRIPTOR_KEY) [pk]
   }
@@ -214,38 +131,29 @@ Table FACT_PERFIL_PRESCRIPTOR {
 }
 
 Table FACT_PRESCRIPCION_ESTADO {
-  TIEMPO_KEY         NUMBER(4)    [not null]
-  MEDICAMENTO_KEY    NUMBER(10)   [not null]
-  ESTADO_KEY         NUMBER(10)   [not null]
-  TOT_PRESCRIPTORES  NUMBER(10)   [note: 'Tot_Prscrbrs']
-  TOT_RECETAS        NUMBER(12)
-  TOT_SURTIDOS_30D   NUMBER(14,1)
-  COSTO_TOTAL        NUMBER(16,2)
-  TOT_BENEFICIARIOS  NUMBER(12)
-  GE65_TOT_RECETAS   NUMBER(12)
-  GE65_SURTIDOS_30D  NUMBER(14,1)
-  GE65_COSTO_TOTAL   NUMBER(16,2)
-  GE65_BENEFICIARIOS NUMBER(12)
-  COPAGO_LIS         NUMBER(16,2) [note: 'LIS_Bene_Cst_Shr: lo que pagan pacientes con subsidio']
-  COPAGO_NO_LIS      NUMBER(16,2) [note: 'NonLIS_Bene_Cst_Shr']
+  TIEMPO_KEY        NUMBER(4)    [not null]
+  MEDICAMENTO_KEY   NUMBER(10)   [not null]
+  ESTADO_KEY        NUMBER(10)   [not null]
+  TOT_PRESCRIPTORES NUMBER(10)   [note: 'Tot_Prscrbrs']
+  TOT_RECETAS       NUMBER(12)   [note: 'Tot_Clms']
+  COSTO_TOTAL       NUMBER(16,2) [note: 'Tot_Drug_Cst']
+  TOT_BENEFICIARIOS NUMBER(12)   [note: 'Tot_Benes']
+  COPAGO_LIS        NUMBER(16,2) [note: 'LIS_Bene_Cst_Shr (pacientes con subsidio)']
+  COPAGO_NO_LIS     NUMBER(16,2) [note: 'NonLIS_Bene_Cst_Shr']
   indexes {
     (TIEMPO_KEY, MEDICAMENTO_KEY, ESTADO_KEY) [pk]
   }
-  Note: 'Fuente: Prescribers by Geography and Drug (solo Prscrbr_Geo_Lvl = State). Grano: estado × medicamento × año'
+  Note: 'Fuente: Prescribers by Geography and Drug (solo nivel State). Grano: estado × medicamento × año'
 }
 
 Table FACT_GASTO_MEDICAMENTO {
-  TIEMPO_KEY              NUMBER(4)    [not null]
-  MEDICAMENTO_KEY         NUMBER(10)   [not null]
-  FABRICANTE_KEY          NUMBER(10)   [not null]
-  GASTO_TOTAL             NUMBER(16,2) [note: 'Tot_Spndng_AAAA']
-  UNIDADES_DOSIS          NUMBER(16,2) [note: 'Tot_Dsg_Unts_AAAA']
-  TOT_RECETAS             NUMBER(12)   [note: 'Tot_Clms_AAAA']
-  TOT_BENEFICIARIOS       NUMBER(12)   [note: 'Tot_Benes_AAAA']
-  GASTO_PROM_UNIDAD       NUMBER(16,6) [note: 'no aditiva']
-  GASTO_PROM_RECETA       NUMBER(16,6) [note: 'no aditiva']
-  GASTO_PROM_BENEFICIARIO NUMBER(16,6) [note: 'no aditiva']
-  FLAG_ATIPICO            NUMBER(1)    [note: 'Outlier_Flag_AAAA']
+  TIEMPO_KEY        NUMBER(4)    [not null]
+  MEDICAMENTO_KEY   NUMBER(10)   [not null]
+  FABRICANTE_KEY    NUMBER(10)   [not null]
+  GASTO_TOTAL       NUMBER(16,2) [note: 'Tot_Spndng_AAAA']
+  UNIDADES_DOSIS    NUMBER(16,2) [note: 'Tot_Dsg_Unts_AAAA']
+  TOT_RECETAS       NUMBER(12)   [note: 'Tot_Clms_AAAA']
+  TOT_BENEFICIARIOS NUMBER(12)   [note: 'Tot_Benes_AAAA']
   indexes {
     (TIEMPO_KEY, MEDICAMENTO_KEY, FABRICANTE_KEY) [pk]
   }
@@ -253,19 +161,15 @@ Table FACT_GASTO_MEDICAMENTO {
 }
 
 // ================= RELACIONES =================
-// Copos
 Ref: DIM_MEDICAMENTO.GENERICO_KEY     > DIM_GENERICO.GENERICO_KEY
 Ref: DIM_MEDICAMENTO.CLASE_KEY        > DIM_CLASE_TERAPEUTICA.CLASE_KEY
-Ref: DIM_DIVISION.REGION_KEY          > DIM_REGION.REGION_KEY
-Ref: DIM_ESTADO.DIVISION_KEY          > DIM_DIVISION.DIVISION_KEY
+Ref: DIM_ESTADO.REGION_KEY            > DIM_REGION.REGION_KEY
 Ref: DIM_CIUDAD.ESTADO_KEY            > DIM_ESTADO.ESTADO_KEY
-Ref: DIM_RUCA.ZONA_KEY                > DIM_ZONA.ZONA_KEY
 Ref: DIM_ESPECIALIDAD.CATEGORIA_KEY   > DIM_CATEGORIA_ESPECIALIDAD.CATEGORIA_KEY
 Ref: DIM_PRESCRIPTOR.ESPECIALIDAD_KEY > DIM_ESPECIALIDAD.ESPECIALIDAD_KEY
 Ref: DIM_PRESCRIPTOR.CIUDAD_KEY       > DIM_CIUDAD.CIUDAD_KEY
-Ref: DIM_PRESCRIPTOR.RUCA_KEY         > DIM_RUCA.RUCA_KEY
+Ref: DIM_PRESCRIPTOR.ZONA_KEY         > DIM_ZONA.ZONA_KEY
 
-// Hechos
 Ref: FACT_PRESCRIPCION.TIEMPO_KEY      > DIM_TIEMPO.TIEMPO_KEY
 Ref: FACT_PRESCRIPCION.MEDICAMENTO_KEY > DIM_MEDICAMENTO.MEDICAMENTO_KEY
 Ref: FACT_PRESCRIPCION.PRESCRIPTOR_KEY > DIM_PRESCRIPTOR.PRESCRIPTOR_KEY

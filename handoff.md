@@ -11,7 +11,7 @@
 ## 1. Resumen (5 líneas máximo)
 Data mart de farmacia (recetas y gasto en medicamentos) con datos públicos de CMS Medicare Part D, ≥1 GB.
 Requisito del curso: 2 tablas de hecho + 5 dimensiones, 4 hitos (modelo dimensional, físico, ETL, herramienta de exploración).
-Fase actual: Hito A v2 (enriquecido: 4 hechos, 7 dims estrella / 14 copo de nieve). Siguiente: Hito B, DDL Oracle del copo de nieve.
+Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo columnas útiles). Siguiente: Hito B, DDL Oracle del copo de nieve.
 
 ## 2. Stack y arquitectura vigente
 - ETL: Talend
@@ -39,6 +39,12 @@ Fase actual: Hito A v2 (enriquecido: 4 hechos, 7 dims estrella / 14 copo de niev
 | Hito d | Herramienta Power BI | Pendiente | |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-03 · sesión 1 (modelo v3)
+- **Qué pasó:** Usuario pidió solo columnas necesarias y útiles. Modelo recortado.
+- **Decisiones:** Hechos: PRESCRIPCION 6 medidas, PERFIL 8, ESTADO 6, GASTO 4. Fuera: surtidos 30 días, desgloses por plan/raza/sexo, tasas, promedios calculables, flag atípico. Dims: fuera RUCA (solo Zona), División, FIPS, inicial, código postal, país, tipo de entidad, fuente de especialidad; clase terapéutica = 1 atributo. Copo de nieve: 12 dims.
+- **Archivos:** docs/dbml/*.dbml, docs/0*.md; Excel, imágenes y Word en regeneración.
+- **Pendiente:** cerrar `python -m http.server 8765` que dejó corriendo el agente del Word (PID 31376).
+
 ### 2026-12-03 · sesión 1 (modelo v2)
 - **Qué pasó:** Usuario dijo que el modelo era corto. Enriquecido con 2 fuentes CMS más (by Provider, by Geography and Drug) + tablas de referencia (Census, categorías de especialidad).
 - **Decisiones:** 4 hechos (PRESCRIPCION, PERFIL_PRESCRIPTOR, PRESCRIPCION_ESTADO, GASTO_MEDICAMENTO). Estrella: 7 dims con DIM_ESTADO como dimensión reducida de GEOGRAFIA. Copo de nieve: 14 dims (Medicamento→Genérico/Clase; Prescriptor→Especialidad→Categoría; →Ciudad→Estado→División→Región; →RUCA→Zona). Suprimidos (#, *, vacío) = NULL.

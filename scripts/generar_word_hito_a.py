@@ -159,7 +159,7 @@ for b in bullets(seccion(est, "Decisiones de diseño")):
 # 5
 doc.add_page_break()
 doc.add_heading("5. Modelo copo de nieve", 1)
-doc.add_paragraph("Es el modelo que se implementa físicamente en Oracle XE 11.2: 4 tablas de hechos y 14 tablas de dimensión.")
+doc.add_paragraph("Es el modelo que se implementa físicamente en Oracle XE 11.2: 4 tablas de hechos y 12 tablas de dimensión.")
 imagen("03_modelo_copo_nieve.png", "Modelo copo de nieve: dimensiones normalizadas en jerarquías.", max_h=22)
 doc.add_heading("De estrella a copo de nieve", 2)
 s5 = seccion(copo, "De estrella a copo de nieve")
