@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}#out{display:inline-block;padding:20px;background:#fff}</style></head>
+<body><div id="out"></div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+// uso: er.html?md=02_modelo_estrella.md&scale=2
+(async()=>{
+ const p=new URLSearchParams(location.search);
+ const txt=await (await fetch('/docs/'+p.get('md'))).text();
+ const code=txt.match(/```mermaid\r?\n([\s\S]*?)```/)[1];
+ mermaid.initialize({startOnLoad:false,theme:'default',er:{useMaxWidth:false,fontSize:14}});
+ const {svg}=await mermaid.render('g',code);
+ const out=document.getElementById('out'); out.innerHTML=svg;
+ const s=out.querySelector('svg'); const w=s.viewBox.baseVal.width, h=s.viewBox.baseVal.height, k=+(p.get('scale')||1);
+ s.removeAttribute('style'); s.setAttribute('width',w*k); s.setAttribute('height',h*k);
+ out.dataset.ready='1';
+})();
+</script></body></html>
