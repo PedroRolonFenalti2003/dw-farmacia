@@ -3,7 +3,7 @@ import csv, re, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-FUENTE = RAIZ / "data/raw/partd_prescribers_provider_2024.csv"
+FUENTES = sorted((RAIZ / "data/raw").glob("partd_prescribers_provider_20*.csv"))
 SALIDA = RAIZ / "data/ref/especialidad_categoria.csv"
 
 DESC, INST, TERA = "Desconocido", "Instituciones y organizaciones", "Terapias y otros profesionales"
@@ -25,6 +25,22 @@ EXACTO = {
     "Case Management": TERA, "Case Manager/Care Coordinator": TERA,
     "Prevention Professional": TERA, "Peer Specialist": TERA, "Community Health Worker": TERA,
     "Lactation Consultant, Non-RN": TERA, "Hearing Instrument Specialist": TERA,
+    # Especialidades presentes solo en 2021-2023.
+    "Pain Medicine": ESP, "Nursing Care": ENF, "Radiology Practitioner Assistant": "Asistente médico",
+    "Marriage & Family Therapist": "Salud mental", "Clinical Neuropsychologist": "Salud mental",
+    "Licensed Psychiatric Technician": "Salud mental", "Rehabilitation Counselor": "Salud mental",
+    "Optician": "Optometría y podología", "Ocularist": "Optometría y podología",
+    "Assistant, Podiatric": "Optometría y podología",
+    "Veterinarian": TERA, "Day Training/Habilitation Specialist": TERA, "Dietary Manager": TERA,
+    "Emergency Medical Technician, Intermediate": TERA, "Genetic Counselor, MS": TERA,
+    "Interpreter": TERA, "Music Therapist": TERA, "Orthotic Fitter": TERA, "Orthotist": TERA,
+    "Prosthetist": TERA, "Specialist/Technologist, Pathology": TERA, "Technician, Pathology": TERA,
+    "Assisted Living Facility": INST, "Clinical Laboratory": INST, "Driver": INST,
+    "Early Intervention Provider Agency": INST, "Local Education Agency (LEA)": INST,
+    "Non-emergency Medical Transport (VAN)": INST, "Oxygen supplier": INST,
+    "Point of Service": INST, "Prosthetic/Orthotic Supplier": INST,
+    "Residential Treatment Facility, Intellectual and/or Developmental Disabilit": INST,
+    "Slide Preparation Facility": INST, "Opioid Treatment Program": INST,
 }
 
 # Palabras clave de respaldo; el orden importa (primera que casa gana).
@@ -55,13 +71,14 @@ def categoria(v):
 def main():
     csv.field_size_limit(10**7)
     vals = set()
-    with open(FUENTE, encoding="utf-8", newline="") as f:
-        r = csv.reader(f)
-        i = next(r).index("Prscrbr_Type")
-        n = len(next(csv.reader([open(FUENTE, encoding="utf-8").readline()])))
-        for row in r:
-            if len(row) == n:  # descarta línea final incompleta
-                vals.add(row[i])
+    for fuente in FUENTES:
+        with open(fuente, encoding="utf-8", newline="") as f:
+            r = csv.reader(f)
+            cab = next(r)
+            i, n = cab.index("Prscrbr_Type"), len(cab)
+            for row in r:
+                if len(row) == n:  # descarta línea final incompleta
+                    vals.add(row[i])
     mapa = {v: categoria(v) for v in vals}
     sin = sorted(v for v, c in mapa.items() if c is None)
     if sin:

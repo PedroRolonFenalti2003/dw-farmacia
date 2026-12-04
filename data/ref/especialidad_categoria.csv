@@ -11,6 +11,8 @@ Ambulatory Surgical Center,Instituciones y organizaciones
 Anaplastologist,Terapias y otros profesionales
 Anesthesiology,Especialidad médica
 Anesthesiology Assistant,Asistente médico
+"Assistant, Podiatric",Optometría y podología
+Assisted Living Facility,Instituciones y organizaciones
 Audiologist,Terapias y otros profesionales
 Behavior Analyst,Salud mental
 Cardiac Surgery,Cirugía
@@ -25,7 +27,9 @@ Chore Provider,Terapias y otros profesionales
 Clinic or Group Practice,Instituciones y organizaciones
 Clinic/Center,Instituciones y organizaciones
 Clinical Cardiac Electrophysiology,Especialidad médica
+Clinical Laboratory,Instituciones y organizaciones
 Clinical Medical Laboratory,Instituciones y organizaciones
+Clinical Neuropsychologist,Salud mental
 Clinical Pharmacology,Especialidad médica
 Colon & Rectal Surgery,Cirugía
 Colorectal Surgery (Proctology),Cirugía
@@ -34,6 +38,7 @@ Community/Behavioral Health,Instituciones y organizaciones
 Contractor,Instituciones y organizaciones
 Counselor,Salud mental
 Critical Care (Intensivists),Especialidad médica
+Day Training/Habilitation Specialist,Terapias y otros profesionales
 Dental Assistant,Odontología
 Dental Hygienist,Odontología
 Dental Laboratory Technician,Odontología
@@ -43,10 +48,14 @@ Denturist,Odontología
 Dermatology,Especialidad médica
 Developmental Therapist,Terapias y otros profesionales
 Diagnostic Radiology,Especialidad médica
+Dietary Manager,Terapias y otros profesionales
 Doula,Terapias y otros profesionales
+Driver,Instituciones y organizaciones
 Durable Medical Equipment & Medical Supplies,Instituciones y organizaciones
+Early Intervention Provider Agency,Instituciones y organizaciones
 Electrodiagnostic Medicine,Especialidad médica
 "Emergency Medical Technician, Basic",Terapias y otros profesionales
+"Emergency Medical Technician, Intermediate",Terapias y otros profesionales
 "Emergency Medical Technician, Paramedic",Terapias y otros profesionales
 Emergency Medicine,Especialidad médica
 Endocrinology,Especialidad médica
@@ -59,6 +68,7 @@ Gastroenterology,Especialidad médica
 General Acute Care Hospital,Instituciones y organizaciones
 General Practice,Medicina primaria
 General Surgery,Cirugía
+"Genetic Counselor, MS",Terapias y otros profesionales
 Geriatric Medicine,Medicina primaria
 Geriatric Psychiatry,Salud mental
 Gynecological Oncology,Especialidad médica
@@ -83,6 +93,7 @@ Infectious Disease,Especialidad médica
 Integrative Medicine,Medicina primaria
 Intensive Cardiac Rehabilitation,Especialidad médica
 Internal Medicine,Medicina primaria
+Interpreter,Terapias y otros profesionales
 Interventional Cardiology,Especialidad médica
 Interventional Pain Management,Especialidad médica
 Interventional Radiology,Especialidad médica
@@ -91,8 +102,11 @@ Legal Medicine,Especialidad médica
 Licensed Clinical Social Worker,Salud mental
 Licensed Practical Nurse,Enfermería
 Licensed Professional Counselor,Salud mental
+Licensed Psychiatric Technician,Salud mental
 Licensed Vocational Nurse,Enfermería
+Local Education Agency (LEA),Instituciones y organizaciones
 Lodging,Instituciones y organizaciones
+Marriage & Family Therapist,Salud mental
 Marriage and Family Therapist,Salud mental
 Mass Immunizer Roster Biller,Instituciones y organizaciones
 Massage Therapist,Terapias y otros profesionales
@@ -107,6 +121,7 @@ Micrographic Dermatologic Surgery,Cirugía
 Midwife,Enfermería
 "Midwife, Lay",Enfermería
 Military Health Care Provider,Especialidad médica
+Music Therapist,Terapias y otros profesionales
 Naprapath,Terapias y otros profesionales
 Naturopath,Terapias y otros profesionales
 Nephrology,Especialidad médica
@@ -116,15 +131,20 @@ Neurology,Especialidad médica
 Neuropsychiatry,Salud mental
 Neurosurgery,Cirugía
 Non-Pharmacy Dispensing Site,Farmacia
+Non-emergency Medical Transport (VAN),Instituciones y organizaciones
 Nuclear Medicine,Especialidad médica
 Nurse Practitioner,Enfermería
 Nurse's Aide,Enfermería
+Nursing Care,Enfermería
 Nursing Home Administrator,Terapias y otros profesionales
 Nutritionist,Terapias y otros profesionales
 Obstetrics & Gynecology,Especialidad médica
 Occupational Therapist in Private Practice,Terapias y otros profesionales
 Occupational Therapy Assistant,Terapias y otros profesionales
+Ocularist,Optometría y podología
 Ophthalmology,Especialidad médica
+Opioid Treatment Program,Instituciones y organizaciones
+Optician,Optometría y podología
 Optometry,Optometría y podología
 Oral & Maxillofacial Surgery,Odontología
 Oral Medicine,Odontología
@@ -134,11 +154,15 @@ Oral and Maxillofacial Pathology,Odontología
 Orofacial Pain,Odontología
 Orthopaedic Surgery,Cirugía
 Orthopedic Surgery,Cirugía
+Orthotic Fitter,Terapias y otros profesionales
+Orthotist,Terapias y otros profesionales
 Osteopathic Manipulative Medicine,Medicina primaria
 Other Clinic/Center,Instituciones y organizaciones
 Other Nursing Facility,Instituciones y organizaciones
 Otolaryngology,Especialidad médica
+Oxygen supplier,Instituciones y organizaciones
 Pain Management,Especialidad médica
+Pain Medicine,Especialidad médica
 Pathology,Especialidad médica
 Pediatric Medicine,Medicina primaria
 Pediatrics,Medicina primaria
@@ -159,10 +183,13 @@ Physician Assistant,Asistente médico
 Plastic Surgery,Cirugía
 Plastic and Reconstructive Surgery,Cirugía
 Podiatry,Optometría y podología
+Point of Service,Instituciones y organizaciones
 Preferred Provider Organization,Instituciones y organizaciones
 Prevention Professional,Terapias y otros profesionales
 Preventive Medicine,Medicina primaria
 Program of All-Inclusive Care for the Elderly (PACE) Provider Organization,Instituciones y organizaciones
+Prosthetic/Orthotic Supplier,Instituciones y organizaciones
+Prosthetist,Terapias y otros profesionales
 Prosthodontics,Odontología
 Psychiatric Residential Treatment Facility,Instituciones y organizaciones
 Psychiatry,Salud mental
@@ -173,12 +200,16 @@ Psychologist,Salud mental
 Public Health or Welfare Agency,Instituciones y organizaciones
 Pulmonary Disease,Especialidad médica
 Radiation Oncology,Especialidad médica
+Radiation Therapy Center,Instituciones y organizaciones
 Radiologic Technologist,Terapias y otros profesionales
 Radiology,Especialidad médica
+Radiology Practitioner Assistant,Asistente médico
 Registered Dietitian or Nutrition Professional,Terapias y otros profesionales
 Registered Nurse,Enfermería
+Rehabilitation Counselor,Salud mental
 Rehabilitation Practitioner,Terapias y otros profesionales
 Religious Nonmedical Nursing Personnel,Enfermería
+"Residential Treatment Facility, Intellectual and/or Developmental Disabilit",Instituciones y organizaciones
 "Residential Treatment Facility, Physical Disabilities",Instituciones y organizaciones
 "Respiratory Therapist, Registered",Terapias y otros profesionales
 Respite Care,Terapias y otros profesionales
@@ -186,12 +217,14 @@ Rheumatology,Especialidad médica
 Skilled Nursing Facility,Instituciones y organizaciones
 Sleep Medicine,Especialidad médica
 "Sleep Specialist, PhD",Especialidad médica
+Slide Preparation Facility,Instituciones y organizaciones
 Social Worker,Salud mental
 Specialist,Desconocido
 Specialist/Technologist,Terapias y otros profesionales
 Specialist/Technologist Cardiovascular,Terapias y otros profesionales
 "Specialist/Technologist, Health Information",Terapias y otros profesionales
 "Specialist/Technologist, Other",Terapias y otros profesionales
+"Specialist/Technologist, Pathology",Terapias y otros profesionales
 Speech Language Pathologist,Terapias y otros profesionales
 Sports Medicine,Especialidad médica
 Student in an Organized Health Care Education/Training Program,Desconocido
@@ -200,6 +233,7 @@ Surgery,Cirugía
 Surgical Oncology,Cirugía
 Technician,Terapias y otros profesionales
 "Technician, Health Information",Terapias y otros profesionales
+"Technician, Pathology",Terapias y otros profesionales
 Technician/Technologist,Terapias y otros profesionales
 Thoracic Surgery,Cirugía
 Thoracic Surgery (Cardiothoracic Vascular Surgery),Cirugía
@@ -208,4 +242,5 @@ Undersea and Hyperbaric Medicine,Especialidad médica
 Unknown Supplier/Provider Specialty,Desconocido
 Urology,Especialidad médica
 Vascular Surgery,Cirugía
+Veterinarian,Terapias y otros profesionales
 Voluntary Health or Charitable Agency,Instituciones y organizaciones
