@@ -42,7 +42,8 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 ### 2026-12-03 · sesión 1 (cierre CLI)
 - **Hito B rev. 2:** aplicado e instalado. `verificar_ddl.sql` → 45 OK, RESULTADO: OK (validado por el chairman). Staging con ANIO; DIM_TIEMPO 2021–2024.
 - **Hito C1:** generados contexto DWF y J01_STG_REFERENCIAS en el workspace DW_FARMACIA (copia en etl/talend/, sincronizar con etl/talend/sincronizar.ps1). NO ejecutado aún en Studio.
-- **Pendiente:** re-medir longitudes con todos los CSV (`python -I sql/tests/medir_longitudes.py`, ~25 min): la medición del coder corrió con 2022 incompleto y sin 2023. Si algún máximo supera el tamaño de 03_staging.sql, ampliar y `sql\instalar.ps1 -Reinstalar`.
+- **Hecho después:** longitudes re-medidas con los 4 años: todo entra en 03_staging.sql, sin cambios. Mapeo de especialidades ampliado a 2021–2024: 245 especialidades (35 nuevas; 'Opioid Treatment Program' → Instituciones y organizaciones).
+- **(Resuelto) Pendiente anterior:** re-medir longitudes con todos los CSV (`python -I sql/tests/medir_longitudes.py`, ~25 min): la medición del coder corrió con 2022 incompleto y sin 2023. Si algún máximo supera el tamaño de 03_staging.sql, ampliar y `sql\instalar.ps1 -Reinstalar`.
 
 ### 2026-12-03 · sesión 1 (alcance 2021–2024 y Talend)
 - **Decisiones del usuario:** alcance 2021–2024. FACT_PRESCRIPCION y FACT_PERFIL_PRESCRIPTOR solo región Census West (~21 M filas); FACT_PRESCRIPCION_ESTADO todos los estados; FACT_GASTO 2021–2024 (sin 2020). Estimado ~5,2 GB en Oracle.
@@ -102,6 +103,6 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 - Tiempo solo a nivel año en Prescribers (grano anual).
 
 ## 8. Próximo paso exacto
-1. Hito B rev. 2 ya verificado (RESULTADO: OK). Revisar resultado de medir_longitudes.py (ver bitácora).
-2. Piloto C1: abrir Talend Studio (computer use) → proyecto DW_FARMACIA → Repository: F5 → abrir J01_STG_REFERENCIAS → Run. Esperado: 60 filas en DWF_STG.STG_ESTADO_REGION y 210 en DWF_STG.STG_ESPECIALIDAD_CATEGORIA, exit code 0. Si pide ojdbc6.jar, instalarlo.
+1. Hito B rev. 2 verificado (RESULTADO: OK); longitudes y especialidades al día.
+2. Piloto C1: abrir Talend Studio (computer use) → proyecto DW_FARMACIA → Repository: F5 → abrir J01_STG_REFERENCIAS → Run. Esperado: 60 filas en DWF_STG.STG_ESTADO_REGION y 245 en DWF_STG.STG_ESPECIALIDAD_CATEGORIA, exit code 0. Si pide ojdbc6.jar, instalarlo.
 3. Si funciona: fase C2 del contrato docs/contratos/hito-c-etl-talend.md.
