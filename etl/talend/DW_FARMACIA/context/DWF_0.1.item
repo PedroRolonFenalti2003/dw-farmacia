@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<talendfile:ContextType xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:talendfile="platform:/resource/org.talend.model/model/TalendFile.xsd" confirmationNeeded="false" name="Default">
+    <contextParameter comment="" name="ora_host" prompt="ora_host?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_String" value="localhost" internalId="_iWd39fk07kOLgwGFzI9iTA"/>
+    <contextParameter comment="" name="ora_port" prompt="ora_port?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_String" value="1521" internalId="_W2LBy26d7UaCEb0NbO-hRQ"/>
+    <contextParameter comment="" name="ora_service" prompt="ora_service?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_String" value="XE" internalId="_PzdnqhRv5Ee9xWPn7cbrPQ"/>
+    <contextParameter comment="" name="stg_user" prompt="stg_user?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_String" value="DWF_STG" internalId="_Qraclx30cUOzKdrK2sMJhA"/>
+    <contextParameter comment="" name="stg_password" prompt="stg_password?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_Password" value="" internalId="_aNnNGSacA0a_o2jL4lTKdQ"/>
+    <contextParameter comment="" name="dw_user" prompt="dw_user?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_String" value="DWF_DW" internalId="_y1Qbgbtct0OicR9YVkeSwA"/>
+    <contextParameter comment="" name="dw_password" prompt="dw_password?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_Password" value="" internalId="_lyMkx2KA90eu4Fkma1Z8uA"/>
+    <contextParameter comment="" name="bi_user" prompt="bi_user?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_String" value="DWF_BI" internalId="_D6sSvdOWN0K0KktNg6XxCw"/>
+    <contextParameter comment="" name="bi_password" prompt="bi_password?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_Password" value="" internalId="_65LV-K9rp0SvZVXXJLNTiQ"/>
+    <contextParameter comment="" name="raw_dir" prompt="raw_dir?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_Directory" value="C:/Users/Peter/Desktop/DW-Farmacia/data/raw" internalId="_rpEOEy4_m0CrpEiC_kVqVw"/>
+    <contextParameter comment="" name="ref_dir" prompt="ref_dir?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_Directory" value="C:/Users/Peter/Desktop/DW-Farmacia/data/ref" internalId="_jpW2QafuyEq54CUs4a4iPg"/>
+    <contextParameter comment="" name="config_file" prompt="config_file?" promptNeeded="false" repositoryContextId="_s-ieiL1jLUOu_IUi0lRNng" type="id_File" value="C:/Users/Peter/Desktop/DW-Farmacia/config/oracle.local.properties" internalId="_ygvGhyoLEE6c6ICz7lzC7A"/>
+</talendfile:ContextType>

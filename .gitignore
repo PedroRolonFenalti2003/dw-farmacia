@@ -8,3 +8,8 @@ desktop.ini
 
 # Credenciales locales de Oracle (ver config/oracle.example.properties)
 config/*.local.properties
+
+# ETL Talend (Hito C)
+etl/talend/build/
+etl/talend/rechazos/
+sql/tests/conteos_fuente.txt
