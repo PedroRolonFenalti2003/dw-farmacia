@@ -42,6 +42,7 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 ### 2026-12-04 · sesión 3 (verificación a pedido del usuario)
 - `verificar_ddl.sql` → RESULTADO: OK, exit 0. `verificar_etl.sql` → 8/8 OK, RESULTADO: OK, exit 0. FACT_PRESCRIPCION 20.171.491 = CSV West, FACT_PERFIL 1.166.206 = CSV West, FACT_GASTO 37.797 (2021–2024), 19 FK ENABLED VALIDATED, 0 índices UNUSABLE. Total DWF_% 1,98 GB. No se re-ejecutó J00_MAESTRO en esta sesión.
 - **Decisión del usuario:** subir Hito C a git (commit 69fc9da, push a origin/main). Build Job (.bat) no es necesario.
+- **Hito D paso 1 (DSN ODBC) validado por el chairman:** DSN de usuario `DWF_XE` 64-bit, driver Oracle in XE (sesión sin admin). `powerbi/probar_conexion.ps1` → 9/9 vistas OK, exit 0, conteos = Hito C. Falta captura desde Power BI Desktop. Vistas se ven como `DWF_DW.V_*` (DWF_BI sin sinónimos). Paso 2: contrato `docs/contratos/hito-d-modelo-informes-power-bi.md` (tech-lead): PBIP generado desde código (TMDL + PBIR), 7 páginas, ~30 medidas; ADR 0003 rev. 2. Paso 0 = guardar un .pbip vacío desde Desktop como base. Preguntas al usuario pendientes.
 
 ### 2026-12-03 · sesión 2 (C2 por lotes)
 - **Decisión del usuario:** C2 se hace paso a paso. Lote 1 staging (J00_REINICIAR, J02–J05) → lote 2 dimensiones (J10–J14) → lote 3 hechos (J20–J23) → lote 4 J00_MAESTRO + verificar_etl.sql + conteos_fuente.ps1 + QA Haiku. Cada lote se abre y se corre en Studio antes de pasar al siguiente.

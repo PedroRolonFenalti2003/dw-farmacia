@@ -1,6 +1,6 @@
 # ADR 0003 — Conexión y modelo de Power BI (Hito D)
 
-**Estado:** aceptada (la conexión se confirma con una prueba de concepto, ver el contrato del Hito D) · **Fecha:** 2026-12-03
+**Estado:** aceptada (la conexión se confirma con una prueba de concepto, ver el contrato del Hito D) · **Fecha:** 2026-12-03 · **Rev. 2:** 2026-12-04 (decisión 7: formato PBIP)
 
 ## Contexto
 
@@ -32,7 +32,13 @@
    - Ocultar las claves en la vista de informe.
    - Medidas DAX explícitas. Edad y riesgo se promedian, nunca se suman.
 5. **Agregado opcional**, solo si Import falla por memoria o tarda más de 30 minutos: vista `V_AGG_PRESCRIPCION` (medicamento × especialidad × ciudad × zona × año). Las preguntas por prescriptor se responden con `FACT_PERFIL_PRESCRIPTOR`, que tiene ~1,1 M filas. No se construye de antemano.
-6. Archivos: `powerbi/DW_Farmacia.pbix` (se versiona solo si pesa menos de 100 MB; si no, se usa Git LFS o se deja fuera y se versiona `powerbi/DW_Farmacia.pbit`, la plantilla sin datos).
+6. ~~Archivos: `powerbi/DW_Farmacia.pbix` (se versiona solo si pesa menos de 100 MB; si no, Git LFS o `.pbit`).~~ **Reemplazada por la decisión 7 (rev. 2, 2026-12-04).**
+7. **Formato: proyecto Power BI (PBIP) generado desde código** (rev. 2, 2026-12-04). Contrato: `docs/contratos/hito-d-modelo-informes-power-bi.md`.
+   - `powerbi/DW_Farmacia.pbip`. El modelo va en TMDL (`DW_Farmacia.SemanticModel/definition/`) y el informe en PBIR (`DW_Farmacia.Report/definition/`). Es texto, se versiona en git y no lleva datos. `cache.abf` y `localSettings.json` quedan fuera de git.
+   - Por qué: Desktop 2.160.1151.0 (release 26.11) abre PBIP, TMDL y PBIR. Al ser texto, el modelo y las medidas se pueden revisar y reproducir, y se evita el problema del `.pbix` de cientos de MB.
+   - Las versiones de esquema salen de un esqueleto vacío guardado con la versión instalada de Desktop, no se adivinan.
+   - Alternativa descartada: una guía para armar todo a mano en Desktop. Se usa solo como plan B para las páginas, si los visuales PBIR fallan después de 2 vueltas de corrección. El modelo TMDL se mantiene en cualquier caso.
+   - El `.pbix` o el `.pbit` se exportan desde Desktop solo si el curso los pide como entregable.
 
 ## Consecuencias
 

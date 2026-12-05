@@ -45,7 +45,7 @@ Después, el chairman conecta desde Power BI Desktop por ODBC y deja una captura
 ---
 
 ## Entrega del `coder` (la llena el coder al terminar)
-- Archivos cambiados:
-- Comando de prueba ejecutado y salida (resumen):
-- Criterios cumplidos / pendientes:
-- Dudas para el `tech-lead`:
+- Archivos cambiados: `powerbi/crear_dsn.ps1`, `powerbi/probar_conexion.ps1`, `powerbi/README.md` (nuevos); este contrato (solo esta sección).
+- Comando de prueba ejecutado y salida (resumen): `crear_dsn.ps1` x2, exit 0 ambas (aviso: sin admin, DSN de USUARIO 64-bit). `Get-OdbcDsn -Name DWF_XE -Platform 64-bit` -> DriverName `Oracle in XE`, ServerName=XE, UserID=DWF_BI, Password vacío. `probar_conexion.ps1` exit 0: OK V_DIM_TIEMPO 4, V_DIM_FABRICANTE 968, V_DIM_MEDICAMENTO 5293, V_DIM_ESTADO 61, V_DIM_PRESCRIPTOR 368977, V_FACT_PRESCRIPCION 20171491, V_FACT_PERFIL_PRESCRIPTOR 1166206, V_FACT_PRESCRIPCION_ESTADO 443585, V_FACT_GASTO_MEDICAMENTO 37797.
+- Criterios cumplidos / pendientes: los 4 cumplidos. Pendiente: captura desde Power BI Desktop (chairman).
+- Dudas para el `tech-lead`: el DSN es de usuario (sin admin); las vistas se consultan como `DWF_DW.V_*` (no hay sinónimos en DWF_BI), por eso el README indica el esquema `DWF_DW` en el navegador.
