@@ -1,0 +1,68 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "seg2",
+  "position": {
+    "x": 268,
+    "y": 192,
+    "z": 7,
+    "height": 56,
+    "width": 236,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Prescriptor"
+                    }
+                  },
+                  "Property": "CATEGORIA_ESPECIALIDAD"
+                }
+              },
+              "queryRef": "Prescriptor.CATEGORIA_ESPECIALIDAD",
+              "nativeQueryRef": "CATEGORIA_ESPECIALIDAD",
+              "displayName": "Categoría de especialidad",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "selection": [
+        {
+          "properties": {
+            "singleSelect": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

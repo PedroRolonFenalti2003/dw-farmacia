@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1487.8941380650458,
+            "y": 569.65694312724372
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "57d7efeb-9259-5286-ac81-d909eea5b1e4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1253.8941380650458,
+            "y": 360.312385816169
+          },
+          "nodeIndex": "Estado",
+          "nodeLineageTag": "c3efedb2-6f1e-5167-a196-7fd8bda59e39",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 907.54332905458762,
+            "y": 783.23902823060575
+          },
+          "nodeIndex": "Fabricante",
+          "nodeLineageTag": "0a5e6399-6dc0-51ea-910d-6fd430be75bf",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 906.050757163011,
+            "y": 1141.3138862544874
+          },
+          "nodeIndex": "Gasto",
+          "nodeLineageTag": "6e0ef75f-d904-55cf-a654-0da640f090b8",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 620.84191301764758,
+            "y": 913.01224879293682
+          },
+          "nodeIndex": "Medicamento",
+          "nodeLineageTag": "9fc9197d-e3ab-59e0-b610-63d2bf9bbbd0",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 335.20707311299441,
+            "y": 637.08737171075688
+          },
+          "nodeIndex": "Perfil Prescriptor",
+          "nodeLineageTag": "188343b0-a18c-581e-ad6e-4bf0804c3f47",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 302.07565701584315
+          },
+          "nodeIndex": "Prescripcion",
+          "nodeLineageTag": "092a8302-eb1d-5d66-a4b1-b2e14a3e8f71",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 969.66563010956634,
+            "y": 436.64684507866332
+          },
+          "nodeIndex": "Prescripcion Estado",
+          "nodeLineageTag": "f0b8ec76-9da9-5535-bcbc-d77358f794d5",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 208.87958751409531,
+            "y": -50
+          },
+          "nodeIndex": "Prescriptor",
+          "nodeLineageTag": "37be4d39-611a-573b-a4b0-3488d959b463",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.000654480143339,
+            "y": 937.31047440867633
+          },
+          "nodeIndex": "Tiempo",
+          "nodeLineageTag": "e195dba8-f2d8-58ad-a6be-1352c18cb3e8",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

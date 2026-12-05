@@ -1,0 +1,95 @@
+table 'Prescripcion Estado'
+	lineageTag: f0b8ec76-9da9-5535-bcbc-d77358f794d5
+
+	column TIEMPO_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 26c0d1a0-bab4-5aa0-9485-4261d3e09fe6
+		summarizeBy: none
+		sourceColumn: TIEMPO_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column MEDICAMENTO_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6a60db05-778a-5ca7-980f-0dfcfca86454
+		summarizeBy: none
+		sourceColumn: MEDICAMENTO_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESTADO_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d8367d0-6f57-5c7f-8a82-9dd3d043f19b
+		summarizeBy: none
+		sourceColumn: ESTADO_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOT_PRESCRIPTORES
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f73b242-ba20-5546-a125-acebfd4c9f1a
+		sourceColumn: TOT_PRESCRIPTORES
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOT_RECETAS
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b9ce1803-b4a8-5872-b14f-e48647abb090
+		sourceColumn: TOT_RECETAS
+
+		annotation SummarizationSetBy = Automatic
+
+	column COSTO_TOTAL
+		dataType: decimal
+		isHidden
+		lineageTag: 07f1bd60-ba8b-5d62-981b-adabb9e8ac76
+		sourceColumn: COSTO_TOTAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOT_BENEFICIARIOS
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eb8bf63e-aaa3-5c6b-a278-62a07ef923a0
+		sourceColumn: TOT_BENEFICIARIOS
+
+		annotation SummarizationSetBy = Automatic
+
+	column COPAGO_LIS
+		dataType: decimal
+		isHidden
+		lineageTag: 1605b609-496c-59e2-be01-a0139bdc54b2
+		sourceColumn: COPAGO_LIS
+
+		annotation SummarizationSetBy = Automatic
+
+	column COPAGO_NO_LIS
+		dataType: decimal
+		isHidden
+		lineageTag: a2d26d3e-7675-521a-ae6e-af13273cd948
+		sourceColumn: COPAGO_NO_LIS
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Prescripcion Estado' = m
+		mode: import
+		source =
+				let
+				    Origen = Odbc.Query("dsn=DWF_XE", "SELECT TIEMPO_KEY, MEDICAMENTO_KEY, ESTADO_KEY, TOT_PRESCRIPTORES, TOT_RECETAS, COSTO_TOTAL, TOT_BENEFICIARIOS, COPAGO_LIS, COPAGO_NO_LIS FROM DWF_DW.V_FACT_PRESCRIPCION_ESTADO"),
+				    Tipos  = Table.TransformColumnTypes(Origen, {{"TIEMPO_KEY", Int64.Type}, {"MEDICAMENTO_KEY", Int64.Type}, {"ESTADO_KEY", Int64.Type}, {"TOT_PRESCRIPTORES", Int64.Type}, {"TOT_RECETAS", Int64.Type}, {"COSTO_TOTAL", Currency.Type}, {"TOT_BENEFICIARIOS", Int64.Type}, {"COPAGO_LIS", Currency.Type}, {"COPAGO_NO_LIS", Currency.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,44 @@
+relationship 8ba04401-98d6-554b-bc01-ff709a4ddd18
+	fromColumn: Prescripcion.TIEMPO_KEY
+	toColumn: Tiempo.TIEMPO_KEY
+
+relationship cff489af-ae44-50d0-a32e-a8162f9cf6ef
+	fromColumn: Prescripcion.MEDICAMENTO_KEY
+	toColumn: Medicamento.MEDICAMENTO_KEY
+
+relationship 4405e802-07bd-5964-9e4d-5c09129d7aca
+	fromColumn: Prescripcion.PRESCRIPTOR_KEY
+	toColumn: Prescriptor.PRESCRIPTOR_KEY
+
+relationship 46579942-259d-56e0-a279-44412b5737e8
+	fromColumn: 'Perfil Prescriptor'.TIEMPO_KEY
+	toColumn: Tiempo.TIEMPO_KEY
+
+relationship 94b3792d-9b14-5920-adfe-a58b26323691
+	fromColumn: 'Perfil Prescriptor'.PRESCRIPTOR_KEY
+	toColumn: Prescriptor.PRESCRIPTOR_KEY
+
+relationship 0bc227b9-1af0-5cc6-9136-a998d49c90e0
+	fromColumn: 'Prescripcion Estado'.TIEMPO_KEY
+	toColumn: Tiempo.TIEMPO_KEY
+
+relationship fd125353-78a0-561e-9cad-0f3dc2638021
+	fromColumn: 'Prescripcion Estado'.MEDICAMENTO_KEY
+	toColumn: Medicamento.MEDICAMENTO_KEY
+
+relationship c9528fe9-a179-5ce8-bb16-4e529ea6d3de
+	fromColumn: 'Prescripcion Estado'.ESTADO_KEY
+	toColumn: Estado.ESTADO_KEY
+
+relationship dbffea62-3368-57f4-98df-fd8a9da37ae2
+	fromColumn: Gasto.TIEMPO_KEY
+	toColumn: Tiempo.TIEMPO_KEY
+
+relationship 762a73e0-9fb1-5323-b948-c578910a7535
+	fromColumn: Gasto.MEDICAMENTO_KEY
+	toColumn: Medicamento.MEDICAMENTO_KEY
+
+relationship f02364ed-ce85-5e86-a3b8-c7c8937f2609
+	fromColumn: Gasto.FABRICANTE_KEY
+	toColumn: Fabricante.FABRICANTE_KEY
+

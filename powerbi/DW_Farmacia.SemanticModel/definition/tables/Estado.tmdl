@@ -1,0 +1,50 @@
+table Estado
+	lineageTag: c3efedb2-6f1e-5167-a196-7fd8bda59e39
+
+	column ESTADO_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e5444603-2dca-516a-b0be-b520b22033f5
+		summarizeBy: none
+		sourceColumn: ESTADO_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESTADO_ABREV
+		dataType: string
+		lineageTag: c72ae520-cf5a-5b13-bb3a-9095f32f3543
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: ESTADO_ABREV
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESTADO_NOMBRE
+		dataType: string
+		lineageTag: e6b3a39d-2f26-5f6e-bc1c-31dc9f3f945b
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: ESTADO_NOMBRE
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION
+		dataType: string
+		lineageTag: ccc7705a-d697-5e50-ba1d-3f306562ed82
+		summarizeBy: none
+		sourceColumn: REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Estado = m
+		mode: import
+		source =
+				let
+				    Origen = Odbc.Query("dsn=DWF_XE", "SELECT ESTADO_KEY, ESTADO_ABREV, ESTADO_NOMBRE, REGION FROM DWF_DW.V_DIM_ESTADO"),
+				    Tipos  = Table.TransformColumnTypes(Origen, {{"ESTADO_KEY", Int64.Type}, {"ESTADO_ABREV", type text}, {"ESTADO_NOMBRE", type text}, {"REGION", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

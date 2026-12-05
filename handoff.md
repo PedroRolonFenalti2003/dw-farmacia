@@ -5,13 +5,13 @@
 **Autor:** Pedro Rolon Fenalti (proyecto individual)
 **Proyecto:** DW Farmacia — Proyecto final Data Warehousing 2026 (metodología Kimball)
 **Repositorio:** (pendiente)
-**Última actualización:** 2026-12-03 · sin commit · sesión 2
+**Última actualización:** 2026-12-04 · sesión 4 · Hito D terminado
 **Estado general:** en curso
 
 ## 1. Resumen (5 líneas máximo)
 Data mart de farmacia (recetas y gasto en medicamentos) con datos públicos de CMS Medicare Part D, ≥1 GB.
 Requisito del curso: 2 tablas de hecho + 5 dimensiones, 4 hitos (modelo dimensional, físico, ETL, herramienta de exploración).
-Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo columnas útiles). Hito B (DDL Oracle) instalado y probado. Siguiente: Hito C (jobs Talend, guía paso a paso).
+Fase actual: Hitos A–D terminados. Hito D: proyecto Power BI `powerbi/DW_Farmacia.pbip` (7 páginas, 29 medidas), `.pbit` en git, `.pbix` con datos local (299 MB, fuera de git). Pendiente: cruce `totales_control.sql` (lo corre el usuario).
 
 ## 2. Stack y arquitectura vigente
 - ETL: Talend
@@ -36,9 +36,24 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 | Hito a | Modelo dimensional | Pendiente | |
 | Hito b | Modelo físico | Pendiente | |
 | Hito c | ETL Talend | Pendiente | |
-| Hito d | Herramienta Power BI | Pendiente | |
+| Hito d | Herramienta Power BI | Hecho (2026-12-04) | Falta cruce SQL del usuario |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-04 · sesión 4 (Hito D paso 2)
+- **Paso 0 hecho (chairman, computer use):** Power BI Desktop → informe en blanco → Guardar como "Power BI project files (*.pbip)" → `C:\Users\Peter\AppData\Local\Temp\claude\esqueleto_pbip\Esqueleto.pbip`. **No hubo que activar ninguna opción de versión preliminar.** El esqueleto trae `Esqueleto.Report\definition\` (PBIR: report.json, version.json, pages\) y `Esqueleto.SemanticModel\definition\` (TMDL: database.tmdl, model.tmdl, cultures\en-US.tmdl), tema base `Fluent2-CY26SU11.json`. Plan B no hace falta.
+- **Decisiones del usuario:** mapa coroplético por estado en Geografía (plan B: mapa de formas o barras); informe prolijo (títulos, KPI, segmentadores año/especialidad/estado, navegación); exportar `powerbi/DW_Farmacia.pbix` (fuera de git si >100 MB) y `.pbit` (a git); matriz bus: pregunta 3 sin "divisiones", pregunta 7 = 2021–2024.
+- **Contrato rev. 2 + ADR 0003 rev. 3 (tech-lead):** versiones fijadas del esqueleto (pbir 4.0, pbism 4.2, compat 1606, páginas forzadas a 1280×720); `filledMap` en p3 con `dataCategory: StateOrProvince` (plan B `shapeMap`, luego barras); grilla fija con título, `pageNavigator`, KPI y segmentadores; sin portada (7 páginas); entrega `.pbix`/`.pbit`; hoja 3 de la .xlsx de la matriz se iguala al .md. Riesgos: versión de `visual.json` no fijada por el esqueleto; el mapa envía nombres de estado a Bing; `.pbix` casi seguro >100 MB.
+- **Coder:** PBIP generado (10 tablas, 11 relaciones, 29 medidas, 7 páginas, 83 visuales, `visualContainer/2.13.0`). `validar_pbip.py --autotest` OK y `validar_pbip.py` → RESULTADO: OK (verificado por el chairman). Matriz bus corregida (.md preguntas 3 y 7; hoja Dimensiones de la .xlsx).
+- **Desktop (chairman):** abre sin errores de esquema. Opción Seguridad → "Use Map and Filled Map visuals" activada (pide reiniciar Desktop). "Require user approval for new native database queries" se dejó activada. Actualizar: credenciales escritas por el usuario; **~14 min (20:30–20:44)**. Página Control: **20.171.491 / 1.166.206 / 443.585 / 37.797** = Hito C. Totales por año: Recetas 959.682.266, Costo $141.555.854.584, Recetas EEUU 6.370.776.346, Gasto $1.017.769.325.862. Edad promedio p6 = 72,98 (0–120 OK). Guardar en Desktop no borró medidas ni relaciones (validador OK después). `cache.abf` 313 MB, ignorado por git.
+- **Vueltas 1 y 2 (coder) verificadas en Desktop:** títulos/subtítulos visibles, etiquetas KPI completas, Control con conteos exactos, nombres legibles (`displayName`), subtítulo automático oculto, tabla de fabricantes por Gasto desc. Slicer de año sincronizado entre páginas; con 2024 y con todos los años las 7 páginas muestran datos sin errores.
+- **Mapa p3 (filledMap):** degradado por Costo EEUU (celeste → azul marino) aplicado a mano en Desktop; ubicación cambiada a `ESTADO_ABREV` (plan B del contrato); filtro de visual REGION ≠ Territories/Unknown. **Limitación abierta:** el auto zoom muestra el mapa mundial (EE.UU. coloreado pero pequeño); no se arregla quitando Alaska ni con zoom manual (no se guarda). **Decisión del usuario (2026-12-04): se deja así** (sin `shapeMap`).
+- **Corrección QA verificada en Desktop:** Var % gasto por unidad = -0,6 % (2024 $2,20 vs 2023 $2,21). Validador OK. Captura p5 actualizada.
+- **Entrega:** `powerbi/DW_Farmacia.pbit` (0,1 MB, a git, descripción con instrucciones de credenciales) y `powerbi/DW_Farmacia.pbix` (299 MB, con datos, en `.gitignore`). El PBIP se guardó antes del "Guardar como .pbix"; Desktop se cerró sin volver a guardar el PBIP. `docs/prompts/` no es de esta tarea: no se versiona.
+- **QA Haiku:** 2 altas, 7 medias, 6 bajas. Se corrigen (coder): (1) `Var % gasto por unidad` comparaba el promedio de todos los años con a-1 (mostraba -5,9 % en vez de ~-0,5 %); fórmula del contrato también corregida; (12) `totales_control.sql` con total general y huérfanos. Descartados/anotados por el chairman: mapa (colorea estados; decisión del usuario), degradado y `ESTADO_ABREV` (elegidos en Desktop), filtros Advanced vacíos y `visualContainer/2.15.0` en el mapa (escritos por Desktop, abre bien), posiciones de título/navegador distintas del contrato (corrección de vuelta 1 a propósito), columnas por zona en orden natural, `ALLEXCEPT` del índice de opioides (fórmula del contrato), rendimiento p6 (renderiza bien), huecos del validador y capturas en JPG (aceptados).
+- **Evidencia:** `powerbi/evidencia/p1…p7_*.jpg` (todos los años). JPG, no PNG.
+- **Vuelta 1 al coder (presentación):** subtítulo tapado por navegador, etiquetas de tarjetas cortadas, Control con unidades abreviadas, tablas/barras con 2–3 filas, encabezados técnicos (ANIO…), mapa deshabilitado hasta reiniciar.
+- **Credenciales DWF_BI:** las escribe el usuario en Desktop. El asistente no escribe contraseñas en aplicaciones instaladas de terceros (regla de seguridad), aunque el usuario lo autorizó.
+
 ### 2026-12-04 · sesión 3 (verificación a pedido del usuario)
 - `verificar_ddl.sql` → RESULTADO: OK, exit 0. `verificar_etl.sql` → 8/8 OK, RESULTADO: OK, exit 0. FACT_PRESCRIPCION 20.171.491 = CSV West, FACT_PERFIL 1.166.206 = CSV West, FACT_GASTO 37.797 (2021–2024), 19 FK ENABLED VALIDATED, 0 índices UNUSABLE. Total DWF_% 1,98 GB. No se re-ejecutó J00_MAESTRO en esta sesión.
 - **Decisión del usuario:** subir Hito C a git (commit 69fc9da, push a origin/main). Build Job (.bat) no es necesario.
@@ -137,5 +152,6 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 ## 8. Próximo paso exacto
 1. Hito C terminado, validado y subido a GitHub (commit 69fc9da, 2026-12-04).
 2. Build Job (.bat) descartado por el usuario: no hace falta.
-3. Siguiente: Hito D (Power BI, contrato docs/contratos/ del hito D, ADR 0003).
+3. Hito D terminado (2026-12-04). Para exponer: abrir `powerbi/DW_Farmacia.pbix` (ya tiene datos; no pide contraseña salvo al Actualizar).
+3b. El usuario ejecuta `sqlplus -S DWF_BI@XE "@powerbi\tests\totales_control.sql"` y compara con la página Control (Recetas 959.682.266, Costo $141.555.854.584, Recetas EEUU 6.370.776.346, Gasto $1.017.769.325.862; huérfanos 0).
 4. Revisar DIM_REGION con 7 regiones (data/ref/estados_regiones.csv) y anotar en ADR 0001 que el DW pesa 1,91 GB, no ~5,2 GB.

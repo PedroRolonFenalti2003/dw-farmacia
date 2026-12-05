@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "p1_medicamentos",
+    "p2_especialidades",
+    "p3_geografia",
+    "p4_opioides",
+    "p5_gasto",
+    "p6_pacientes",
+    "p7_control"
+  ],
+  "activePageName": "p1_medicamentos"
+}

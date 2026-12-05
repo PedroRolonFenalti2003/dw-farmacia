@@ -14,3 +14,10 @@ etl/talend/build/
 etl/talend/rechazos/
 sql/tests/conteos_fuente.txt
 sql/tests/conteos_fuente.sql
+
+# Power BI (Hito D): cache y configuracion local de Desktop
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+
+# Hito D: .pbix con datos (~300 MB, supera el límite de GitHub)
+powerbi/DW_Farmacia.pbix

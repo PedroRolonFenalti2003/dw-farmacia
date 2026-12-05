@@ -1,0 +1,107 @@
+table Prescriptor
+	lineageTag: 37be4d39-611a-573b-a4b0-3488d959b463
+
+	column PRESCRIPTOR_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d2f10fe2-ae8d-51c8-81bf-c8731008c24a
+		summarizeBy: none
+		sourceColumn: PRESCRIPTOR_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column NPI
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c588952-fdbf-551b-b9f8-23206473e2e9
+		summarizeBy: none
+		sourceColumn: NPI
+
+		annotation SummarizationSetBy = Automatic
+
+	column NOMBRE_COMPLETO
+		dataType: string
+		lineageTag: 1acfbf19-dc94-5333-aef3-4c172b309bb5
+		summarizeBy: none
+		sourceColumn: NOMBRE_COMPLETO
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREDENCIAL
+		dataType: string
+		lineageTag: ed0c8a63-ee6f-5658-9367-44c74623d2fc
+		summarizeBy: none
+		sourceColumn: CREDENCIAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESPECIALIDAD
+		dataType: string
+		lineageTag: ebb01139-3764-5322-bd40-34f46e4aab70
+		summarizeBy: none
+		sourceColumn: ESPECIALIDAD
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORIA_ESPECIALIDAD
+		dataType: string
+		lineageTag: 3978c57c-9272-5b9c-9d54-33775b6aac0b
+		summarizeBy: none
+		sourceColumn: CATEGORIA_ESPECIALIDAD
+
+		annotation SummarizationSetBy = Automatic
+
+	column CIUDAD
+		dataType: string
+		lineageTag: 7d791d00-d357-563c-9a46-b762d1331c3c
+		summarizeBy: none
+		sourceColumn: CIUDAD
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESTADO_ABREV
+		dataType: string
+		lineageTag: a21a890a-67e7-5ae6-9e3f-c6d0c6ab1715
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: ESTADO_ABREV
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESTADO_NOMBRE
+		dataType: string
+		lineageTag: 2ed686a5-fae3-57c0-a9a7-a328a06d3679
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: ESTADO_NOMBRE
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION
+		dataType: string
+		lineageTag: 0dd6730b-10bd-5ec2-adb5-b4f2e6dee239
+		summarizeBy: none
+		sourceColumn: REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZONA
+		dataType: string
+		lineageTag: 96309e17-c0cc-5cf9-8732-ab902acc531c
+		summarizeBy: none
+		sourceColumn: ZONA
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Prescriptor = m
+		mode: import
+		source =
+				let
+				    Origen = Odbc.Query("dsn=DWF_XE", "SELECT PRESCRIPTOR_KEY, NPI, NOMBRE_COMPLETO, CREDENCIAL, ESPECIALIDAD, CATEGORIA_ESPECIALIDAD, CIUDAD, ESTADO_ABREV, ESTADO_NOMBRE, REGION, ZONA FROM DWF_DW.V_DIM_PRESCRIPTOR"),
+				    Tipos  = Table.TransformColumnTypes(Origen, {{"PRESCRIPTOR_KEY", Int64.Type}, {"NPI", Int64.Type}, {"NOMBRE_COMPLETO", type text}, {"CREDENCIAL", type text}, {"ESPECIALIDAD", type text}, {"CATEGORIA_ESPECIALIDAD", type text}, {"CIUDAD", type text}, {"ESTADO_ABREV", type text}, {"ESTADO_NOMBRE", type text}, {"REGION", type text}, {"ZONA", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

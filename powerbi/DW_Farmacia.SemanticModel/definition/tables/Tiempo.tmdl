@@ -1,0 +1,33 @@
+table Tiempo
+	lineageTag: e195dba8-f2d8-58ad-a6be-1352c18cb3e8
+
+	column TIEMPO_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 62105036-fd40-5520-9d4f-369c4535c128
+		summarizeBy: none
+		sourceColumn: TIEMPO_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ANIO
+		dataType: int64
+		formatString: 0
+		lineageTag: 5429ae84-7928-52be-b3ee-528605c3489b
+		summarizeBy: none
+		sourceColumn: ANIO
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Tiempo = m
+		mode: import
+		source =
+				let
+				    Origen = Odbc.Query("dsn=DWF_XE", "SELECT TIEMPO_KEY, ANIO FROM DWF_DW.V_DIM_TIEMPO"),
+				    Tipos  = Table.TransformColumnTypes(Origen, {{"TIEMPO_KEY", Int64.Type}, {"ANIO", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

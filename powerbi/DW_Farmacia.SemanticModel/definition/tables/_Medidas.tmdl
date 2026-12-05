@@ -1,0 +1,190 @@
+table _Medidas
+	lineageTag: 57d7efeb-9259-5286-ac81-d909eea5b1e4
+
+	measure Recetas = SUM ( Prescripcion[TOT_RECETAS] )
+		formatString: #,0
+		displayFolder: Prescripción West
+		lineageTag: 973af431-2409-5d20-a5db-8ea964a209f0
+
+	measure Costo = SUM ( Prescripcion[COSTO_TOTAL] )
+		formatString: $#,0
+		displayFolder: Prescripción West
+		lineageTag: 1f34c3de-dcd5-52f9-88b2-83b8004e02fb
+
+	measure 'Costo por receta' = DIVIDE ( [Costo], [Recetas] )
+		formatString: $#,0.00
+		displayFolder: Prescripción West
+		lineageTag: dba89caa-5258-5195-a2fb-174451f8055e
+
+	measure 'Dias suministro' = SUM ( Prescripcion[TOT_DIAS_SUMINISTRO] )
+		formatString: #,0
+		displayFolder: Prescripción West
+		lineageTag: e2578afd-214c-59ac-b21c-e89153f8570e
+
+	measure '% Recetas genericas' = DIVIDE ( CALCULATE ( [Recetas], Medicamento[ES_GENERICO] = "S" ), [Recetas] )
+		formatString: 0.0%
+		displayFolder: Prescripción West
+		lineageTag: b47dd984-c907-5585-b405-e1fc6b88da16
+
+	measure 'Recetas EEUU' = SUM ( 'Prescripcion Estado'[TOT_RECETAS] )
+		formatString: #,0
+		displayFolder: Prescripción EE.UU.
+		lineageTag: 2e6ac05c-ba65-5f20-9a00-3c5a35aefc14
+
+	measure 'Costo EEUU' = SUM ( 'Prescripcion Estado'[COSTO_TOTAL] )
+		formatString: $#,0
+		displayFolder: Prescripción EE.UU.
+		lineageTag: 2a3687ae-5e98-598d-af7a-0f2e6dfa9cf9
+
+	measure 'Costo por receta EEUU' = DIVIDE ( [Costo EEUU], [Recetas EEUU] )
+		formatString: $#,0.00
+		displayFolder: Prescripción EE.UU.
+		lineageTag: db60d5fc-0ac9-5344-b562-4999158e4553
+
+	measure '% Genericos EEUU' = DIVIDE ( CALCULATE ( [Recetas EEUU], Medicamento[ES_GENERICO] = "S" ), [Recetas EEUU] )
+		formatString: 0.0%
+		displayFolder: Prescripción EE.UU.
+		lineageTag: 9e54727d-33c8-5fc5-acd7-994dfdf5e749
+
+	measure 'Copago LIS' = SUM ( 'Prescripcion Estado'[COPAGO_LIS] )
+		formatString: $#,0
+		displayFolder: Prescripción EE.UU.
+		lineageTag: e4ae8ca6-870b-5655-8df6-afea7066deaf
+
+	measure 'Copago sin LIS' = SUM ( 'Prescripcion Estado'[COPAGO_NO_LIS] )
+		formatString: $#,0
+		displayFolder: Prescripción EE.UU.
+		lineageTag: ec487be6-a46e-5805-a001-1681a4ffa2ca
+
+	measure '% Copago LIS' = DIVIDE ( [Copago LIS], [Copago LIS] + [Copago sin LIS] )
+		formatString: 0.0%
+		displayFolder: Prescripción EE.UU.
+		lineageTag: c73429ca-4acb-5ab3-9fe1-7bc3d67e2f6e
+
+	measure 'Copago por receta' = DIVIDE ( [Copago LIS] + [Copago sin LIS], [Recetas EEUU] )
+		formatString: $#,0.00
+		displayFolder: Prescripción EE.UU.
+		lineageTag: d3354c56-c358-578c-9f91-a01cfb3713a3
+
+	measure 'Recetas perfil' = SUM ( 'Perfil Prescriptor'[TOT_RECETAS] )
+		formatString: #,0
+		displayFolder: Perfil del prescriptor
+		lineageTag: d5d0ce8f-e4ed-5c09-b368-abfe3ff752f2
+
+	measure 'Recetas opioides' = SUM ( 'Perfil Prescriptor'[RECETAS_OPIOIDE] )
+		formatString: #,0
+		displayFolder: Perfil del prescriptor
+		lineageTag: 9f17362c-6c76-5415-bfec-97c242b79259
+
+	/// Denominador: solo filas donde el dato de opioides no está suprimido (NULL).
+	measure '% Opioides' =
+			DIVIDE (
+			    [Recetas opioides],
+			    CALCULATE ( [Recetas perfil], NOT ISBLANK ( 'Perfil Prescriptor'[RECETAS_OPIOIDE] ) ) )
+		formatString: 0.0%
+		displayFolder: Perfil del prescriptor
+		lineageTag: 8ad82dcf-f377-56f9-be72-60af5b123843
+
+	measure 'Indice opioides vs especialidad' =
+			DIVIDE (
+			    [% Opioides],
+			    CALCULATE ( [% Opioides], ALLEXCEPT ( Prescriptor, Prescriptor[ESPECIALIDAD] ) ) )
+		formatString: 0.00
+		displayFolder: Perfil del prescriptor
+		lineageTag: 12384f29-7de0-5e3b-ae2f-6ea0c3cd1e43
+
+	measure Prescriptores = DISTINCTCOUNT ( 'Perfil Prescriptor'[PRESCRIPTOR_KEY] )
+		formatString: #,0
+		displayFolder: Perfil del prescriptor
+		lineageTag: 75c6bdcc-3cda-5f9f-a073-4bf64eb3d898
+
+	/// No aditiva: promedio ponderado por beneficiarios, nunca suma.
+	measure 'Edad promedio pacientes' =
+			DIVIDE (
+			    SUMX (
+			        FILTER ( 'Perfil Prescriptor', NOT ISBLANK ( 'Perfil Prescriptor'[BENE_EDAD_PROMEDIO] ) && NOT ISBLANK ( 'Perfil Prescriptor'[TOT_BENEFICIARIOS] ) ),
+			        'Perfil Prescriptor'[BENE_EDAD_PROMEDIO] * 'Perfil Prescriptor'[TOT_BENEFICIARIOS] ),
+			    SUMX (
+			        FILTER ( 'Perfil Prescriptor', NOT ISBLANK ( 'Perfil Prescriptor'[BENE_EDAD_PROMEDIO] ) && NOT ISBLANK ( 'Perfil Prescriptor'[TOT_BENEFICIARIOS] ) ),
+			        'Perfil Prescriptor'[TOT_BENEFICIARIOS] ) )
+		formatString: 0.00
+		displayFolder: Perfil del prescriptor
+		lineageTag: 22184641-7c24-5ddf-bbf7-5155a202d8ea
+
+	/// No aditiva: promedio ponderado por beneficiarios, nunca suma.
+	measure 'Riesgo promedio pacientes' =
+			DIVIDE (
+			    SUMX (
+			        FILTER ( 'Perfil Prescriptor', NOT ISBLANK ( 'Perfil Prescriptor'[BENE_RIESGO_PROMEDIO] ) && NOT ISBLANK ( 'Perfil Prescriptor'[TOT_BENEFICIARIOS] ) ),
+			        'Perfil Prescriptor'[BENE_RIESGO_PROMEDIO] * 'Perfil Prescriptor'[TOT_BENEFICIARIOS] ),
+			    SUMX (
+			        FILTER ( 'Perfil Prescriptor', NOT ISBLANK ( 'Perfil Prescriptor'[BENE_RIESGO_PROMEDIO] ) && NOT ISBLANK ( 'Perfil Prescriptor'[TOT_BENEFICIARIOS] ) ),
+			        'Perfil Prescriptor'[TOT_BENEFICIARIOS] ) )
+		formatString: 0.00
+		displayFolder: Perfil del prescriptor
+		lineageTag: 0dd9dc40-9731-56f7-ad72-6c8a7305ffca
+
+	measure Gasto = SUM ( Gasto[GASTO_TOTAL] )
+		formatString: $#,0
+		displayFolder: Gasto
+		lineageTag: cedf6db9-2dd7-5de8-a982-8af9036aec6c
+
+	measure Unidades = SUM ( Gasto[UNIDADES_DOSIS] )
+		formatString: #,0
+		displayFolder: Gasto
+		lineageTag: b8a907cc-8e08-5b4d-b363-3eb1f5c8f024
+
+	measure 'Gasto por unidad' = DIVIDE ( [Gasto], [Unidades] )
+		formatString: $#,0.00
+		displayFolder: Gasto
+		lineageTag: a83964e5-37a2-54f7-9f8c-96d4f628289f
+
+	measure 'Var % gasto por unidad' =
+			VAR a = MAX ( Tiempo[ANIO] )
+			VAR actual = CALCULATE ( [Gasto por unidad], REMOVEFILTERS ( Tiempo ), Tiempo[ANIO] = a )
+			VAR anterior = CALCULATE ( [Gasto por unidad], REMOVEFILTERS ( Tiempo ), Tiempo[ANIO] = a - 1 )
+			RETURN
+			    DIVIDE ( actual - anterior, anterior )
+		formatString: 0.0%
+		displayFolder: Gasto
+		lineageTag: 08baf726-cf82-5dff-a357-4e5013006496
+
+	measure '% Gasto del fabricante' = DIVIDE ( [Gasto], CALCULATE ( [Gasto], REMOVEFILTERS ( Fabricante ) ) )
+		formatString: 0.0%
+		displayFolder: Gasto
+		lineageTag: 822d1097-d828-58cd-8646-26a511ab0d84
+
+	measure 'Filas Prescripcion' = COUNTROWS ( Prescripcion )
+		formatString: #,0
+		displayFolder: Control
+		lineageTag: 50a7f6c5-7c82-5146-a7fd-77223de34465
+
+	measure 'Filas Perfil' = COUNTROWS ( 'Perfil Prescriptor' )
+		formatString: #,0
+		displayFolder: Control
+		lineageTag: 4ec2c37d-2fea-59cf-b2c2-cbf0c40e7bec
+
+	measure 'Filas Prescripcion Estado' = COUNTROWS ( 'Prescripcion Estado' )
+		formatString: #,0
+		displayFolder: Control
+		lineageTag: 23e5c3f7-dd50-5a64-b077-fbddd539bda1
+
+	measure 'Filas Gasto' = COUNTROWS ( Gasto )
+		formatString: #,0
+		displayFolder: Control
+		lineageTag: e9f4af80-6281-59b4-97a0-b7765073bee6
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 8e19f102-0526-50a0-9f55-4775efaaabfc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = calculated
+		mode: import
+		source = { BLANK() }
+

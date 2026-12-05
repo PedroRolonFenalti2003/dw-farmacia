@@ -64,11 +64,11 @@ Fuente oficial: https://data.cms.gov (datos públicos del gobierno de EE.UU.). T
 
 1. ¿Qué medicamentos generan más costo y más recetas, y qué parte son genéricos?
 2. ¿Qué especialidades y categorías de especialidad recetan más, y con qué costo por receta?
-3. ¿Qué estados, divisiones y regiones concentran el mayor gasto?
+3. ¿Qué estados y regiones del Census concentran el mayor gasto?
 4. ¿Se recetan más opioides en zonas rurales que en metropolitanas?
 5. ¿Qué prescriptores recetan más opioides dentro de su especialidad?
 6. ¿Cuánto pagan de su bolsillo los pacientes con y sin subsidio (LIS) en cada estado?
-7. ¿Cómo evolucionó el gasto por unidad de un medicamento entre 2020 y 2024, y qué fabricantes lo concentran?
+7. ¿Cómo evolucionó el gasto por unidad de un medicamento entre 2021 y 2024, y qué fabricantes lo concentran?
 8. ¿Cómo cambian la edad y el riesgo de los pacientes según la especialidad y la zona?
 
 ## 6. Notas para el ETL

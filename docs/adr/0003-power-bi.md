@@ -1,6 +1,6 @@
 # ADR 0003 — Conexión y modelo de Power BI (Hito D)
 
-**Estado:** aceptada (la conexión se confirma con una prueba de concepto, ver el contrato del Hito D) · **Fecha:** 2026-12-03 · **Rev. 2:** 2026-12-04 (decisión 7: formato PBIP)
+**Estado:** aceptada (la conexión se confirma con una prueba de concepto, ver el contrato del Hito D) · **Fecha:** 2026-12-03 · **Rev. 2:** 2026-12-04 (decisión 7: formato PBIP) · **Rev. 3:** 2026-12-04 (decisiones 8 y 9: mapa coroplético y entrega `.pbix`/`.pbit`; credenciales)
 
 ## Contexto
 
@@ -38,8 +38,20 @@
    - Por qué: Desktop 2.160.1151.0 (release 26.11) abre PBIP, TMDL y PBIR. Al ser texto, el modelo y las medidas se pueden revisar y reproducir, y se evita el problema del `.pbix` de cientos de MB.
    - Las versiones de esquema salen de un esqueleto vacío guardado con la versión instalada de Desktop, no se adivinan.
    - Alternativa descartada: una guía para armar todo a mano en Desktop. Se usa solo como plan B para las páginas, si los visuales PBIR fallan después de 2 vueltas de corrección. El modelo TMDL se mantiene en cualquier caso.
-   - El `.pbix` o el `.pbit` se exportan desde Desktop solo si el curso los pide como entregable.
+   - ~~El `.pbix` o el `.pbit` se exportan desde Desktop solo si el curso los pide como entregable.~~ Reemplazado por la decisión 9 (rev. 3).
+   - Paso 0 hecho: Desktop 2.160 guardó el esqueleto PBIP sin activar características de versión preliminar (report 3.4.0, page 2.1.0, `definition.pbir` 4.0, `definition.pbism` 4.2, `compatibilityLevel` 1606).
+8. **Mapa coroplético por estado** (rev. 3, 2026-12-04, decisión del usuario). Página 3: `filledMap` con `Estado[ESTADO_NOMBRE]` (`dataCategory: StateOrProvince`) y saturación por Costo EEUU.
+   - Requiere en Desktop: Opciones → Seguridad → "Usar visuales de mapa y mapa coroplético". La activa el chairman. Es una opción local de Desktop; quien abra el proyecto en otro PC debe activarla.
+   - El mapa usa el servicio de geocodificación de Bing: solo envía nombres de estado, no datos de pacientes ni prescriptores.
+   - Plan B: `shapeMap` (versión preliminar, estados de EE.UU.). Si también falla, barras por estado.
+   - Reemplaza la prohibición de visuales de mapa de la rev. 2 del contrato.
+9. **Entrega final: `.pbix` y `.pbit` exportados desde Desktop** (rev. 3, 2026-12-04, decisión del usuario). Reemplaza la decisión 6.
+   - La fuente de verdad sigue siendo el PBIP en git.
+   - `powerbi/DW_Farmacia.pbit` (plantilla, sin datos) se versiona.
+   - `powerbi/DW_Farmacia.pbix` (con datos) se versiona solo si pesa 100 MB o menos. Si pesa más, va al `.gitignore` y se entrega aparte. Lo esperado es que pese más (≈21 M filas importadas).
+   - Los exporta el chairman en Desktop después de Actualizar y validar.
 
 ## Consecuencias
 
-- Las dependencias de Power BI son el DSN ODBC y la contraseña de `DWF_BI`. Esa contraseña se escribe en Power BI (credenciales del origen de datos) y no queda en el `.pbit`.
+- Las dependencias de Power BI son el DSN ODBC y la contraseña de `DWF_BI`. Esa contraseña la escribe el usuario en Power BI cuando Desktop la pide (credenciales del origen de datos). Ningún agente la escribe. No queda en el PBIP ni en el `.pbit`.
+- La opción de mapas de Desktop es por usuario y por PC: se documenta en `powerbi/README.md`.

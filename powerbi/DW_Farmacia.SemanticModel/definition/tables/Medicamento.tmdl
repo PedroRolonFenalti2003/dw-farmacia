@@ -1,0 +1,56 @@
+table Medicamento
+	lineageTag: 9fc9197d-e3ab-59e0-b610-63d2bf9bbbd0
+
+	column MEDICAMENTO_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 788ef1df-e429-5dac-b5fa-7fa2524b20e0
+		summarizeBy: none
+		sourceColumn: MEDICAMENTO_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column NOMBRE_MARCA
+		dataType: string
+		lineageTag: 72149c60-c1a1-57c8-ac02-b5f17b008707
+		summarizeBy: none
+		sourceColumn: NOMBRE_MARCA
+
+		annotation SummarizationSetBy = Automatic
+
+	column ES_GENERICO
+		dataType: string
+		lineageTag: 1b75c226-ae2f-5ec8-a4b9-0b0f67cb272c
+		summarizeBy: none
+		sourceColumn: ES_GENERICO
+
+		annotation SummarizationSetBy = Automatic
+
+	column NOMBRE_GENERICO
+		dataType: string
+		lineageTag: 225d5794-6b37-54b9-a98e-0ee4aa50a548
+		summarizeBy: none
+		sourceColumn: NOMBRE_GENERICO
+
+		annotation SummarizationSetBy = Automatic
+
+	column CLASE_TERAPEUTICA
+		dataType: string
+		lineageTag: a9c0b684-314d-5743-a32a-c57b8b9b8b90
+		summarizeBy: none
+		sourceColumn: CLASE_TERAPEUTICA
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medicamento = m
+		mode: import
+		source =
+				let
+				    Origen = Odbc.Query("dsn=DWF_XE", "SELECT MEDICAMENTO_KEY, NOMBRE_MARCA, ES_GENERICO, NOMBRE_GENERICO, CLASE_TERAPEUTICA FROM DWF_DW.V_DIM_MEDICAMENTO"),
+				    Tipos  = Table.TransformColumnTypes(Origen, {{"MEDICAMENTO_KEY", Int64.Type}, {"NOMBRE_MARCA", type text}, {"ES_GENERICO", type text}, {"NOMBRE_GENERICO", type text}, {"CLASE_TERAPEUTICA", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

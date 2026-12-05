@@ -1,0 +1,112 @@
+table 'Perfil Prescriptor'
+	lineageTag: 188343b0-a18c-581e-ad6e-4bf0804c3f47
+
+	column TIEMPO_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e822799f-0ee3-542b-bc52-531fcab028b8
+		summarizeBy: none
+		sourceColumn: TIEMPO_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRESCRIPTOR_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 854f19ac-a312-5434-a871-e77f966a2fb3
+		summarizeBy: none
+		sourceColumn: PRESCRIPTOR_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOT_RECETAS
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 61e8426b-42b0-5293-a183-a89a6f623f4c
+		sourceColumn: TOT_RECETAS
+
+		annotation SummarizationSetBy = Automatic
+
+	column COSTO_TOTAL
+		dataType: decimal
+		isHidden
+		lineageTag: 212109a2-a52a-563f-ac5c-e96f5d14e8e9
+		sourceColumn: COSTO_TOTAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOT_BENEFICIARIOS
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d52d096b-8f38-542c-915e-c4063de5cfda
+		sourceColumn: TOT_BENEFICIARIOS
+
+		annotation SummarizationSetBy = Automatic
+
+	column RECETAS_MARCA
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33053787-e485-5b0f-b569-e10893a703b4
+		sourceColumn: RECETAS_MARCA
+
+		annotation SummarizationSetBy = Automatic
+
+	column RECETAS_GENERICO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 675e52d2-52b3-533d-ad9f-af36c1bc822a
+		sourceColumn: RECETAS_GENERICO
+
+		annotation SummarizationSetBy = Automatic
+
+	column RECETAS_OPIOIDE
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 271ad881-6372-5371-ab5f-e53d0b71afae
+		sourceColumn: RECETAS_OPIOIDE
+
+		annotation SummarizationSetBy = Automatic
+
+	column RECETAS_ANTIBIOTICO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: edd33924-3bc7-5d1b-8306-16906dca7ded
+		sourceColumn: RECETAS_ANTIBIOTICO
+
+		annotation SummarizationSetBy = Automatic
+
+	column BENE_EDAD_PROMEDIO
+		dataType: double
+		isHidden
+		lineageTag: 62cfcd8f-b78a-5bbb-be07-b14aec5a5972
+		sourceColumn: BENE_EDAD_PROMEDIO
+
+		annotation SummarizationSetBy = Automatic
+
+	column BENE_RIESGO_PROMEDIO
+		dataType: double
+		isHidden
+		lineageTag: 98f3f3f8-900c-5b0d-923d-0653c6e76ea4
+		sourceColumn: BENE_RIESGO_PROMEDIO
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Perfil Prescriptor' = m
+		mode: import
+		source =
+				let
+				    Origen = Odbc.Query("dsn=DWF_XE", "SELECT TIEMPO_KEY, PRESCRIPTOR_KEY, TOT_RECETAS, COSTO_TOTAL, TOT_BENEFICIARIOS, RECETAS_MARCA, RECETAS_GENERICO, RECETAS_OPIOIDE, RECETAS_ANTIBIOTICO, BENE_EDAD_PROMEDIO, BENE_RIESGO_PROMEDIO FROM DWF_DW.V_FACT_PERFIL_PRESCRIPTOR"),
+				    Tipos  = Table.TransformColumnTypes(Origen, {{"TIEMPO_KEY", Int64.Type}, {"PRESCRIPTOR_KEY", Int64.Type}, {"TOT_RECETAS", Int64.Type}, {"COSTO_TOTAL", Currency.Type}, {"TOT_BENEFICIARIOS", Int64.Type}, {"RECETAS_MARCA", Int64.Type}, {"RECETAS_GENERICO", Int64.Type}, {"RECETAS_OPIOIDE", Int64.Type}, {"RECETAS_ANTIBIOTICO", Int64.Type}, {"BENE_EDAD_PROMEDIO", type number}, {"BENE_RIESGO_PROMEDIO", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

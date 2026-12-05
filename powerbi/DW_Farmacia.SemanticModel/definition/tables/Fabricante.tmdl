@@ -1,0 +1,32 @@
+table Fabricante
+	lineageTag: 0a5e6399-6dc0-51ea-910d-6fd430be75bf
+
+	column FABRICANTE_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b582aeee-ffaa-5119-80d8-5aa468518c11
+		summarizeBy: none
+		sourceColumn: FABRICANTE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column FABRICANTE
+		dataType: string
+		lineageTag: 8c7539d4-a4c6-58e0-a812-7adf602c195a
+		summarizeBy: none
+		sourceColumn: FABRICANTE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fabricante = m
+		mode: import
+		source =
+				let
+				    Origen = Odbc.Query("dsn=DWF_XE", "SELECT FABRICANTE_KEY, FABRICANTE FROM DWF_DW.V_DIM_FABRICANTE"),
+				    Tipos  = Table.TransformColumnTypes(Origen, {{"FABRICANTE_KEY", Int64.Type}, {"FABRICANTE", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
