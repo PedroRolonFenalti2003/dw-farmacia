@@ -41,6 +41,7 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
 ### 2026-12-04 · sesión 3 (verificación a pedido del usuario)
 - `verificar_ddl.sql` → RESULTADO: OK, exit 0. `verificar_etl.sql` → 8/8 OK, RESULTADO: OK, exit 0. FACT_PRESCRIPCION 20.171.491 = CSV West, FACT_PERFIL 1.166.206 = CSV West, FACT_GASTO 37.797 (2021–2024), 19 FK ENABLED VALIDATED, 0 índices UNUSABLE. Total DWF_% 1,98 GB. No se re-ejecutó J00_MAESTRO en esta sesión.
+- **Decisión del usuario:** subir Hito C a git (commit 69fc9da, push a origin/main). Build Job (.bat) no es necesario.
 
 ### 2026-12-03 · sesión 2 (C2 por lotes)
 - **Decisión del usuario:** C2 se hace paso a paso. Lote 1 staging (J00_REINICIAR, J02–J05) → lote 2 dimensiones (J10–J14) → lote 3 hechos (J20–J23) → lote 4 J00_MAESTRO + verificar_etl.sql + conteos_fuente.ps1 + QA Haiku. Cada lote se abre y se corre en Studio antes de pasar al siguiente.
@@ -133,7 +134,7 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 - Tiempo solo a nivel año en Prescribers (grano anual).
 
 ## 8. Próximo paso exacto
-1. Hito C terminado y validado (2026-12-04). Falta commit de C2 (decisión del usuario).
-2. Pendiente opcional: Build Job de J00_MAESTRO en Studio (salida etl/talend/build/) y revisar que el .bat traiga -Xmx3072M.
+1. Hito C terminado, validado y subido a GitHub (commit 69fc9da, 2026-12-04).
+2. Build Job (.bat) descartado por el usuario: no hace falta.
 3. Siguiente: Hito D (Power BI, contrato docs/contratos/ del hito D, ADR 0003).
 4. Revisar DIM_REGION con 7 regiones (data/ref/estados_regiones.csv) y anotar en ADR 0001 que el DW pesa 1,91 GB, no ~5,2 GB.
