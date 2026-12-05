@@ -5,7 +5,9 @@
 param([switch]$HaciaWorkspace, [switch]$DesdeWorkspace)
 $ErrorActionPreference = 'Stop'
 if ($HaciaWorkspace -eq $DesdeWorkspace) { throw 'Indica exactamente uno: -HaciaWorkspace o -DesdeWorkspace' }
-if (Get-Process | Where-Object { $_.Name -like 'TOS_DI*' }) { throw 'Talend Studio esta abierta: cierrala primero.' }
+# La Studio corre como javaw.exe (ventana "Talend Open Studio ..."); el lanzador TOS_DI* dura un instante.
+$studio = @(Get-Process | Where-Object { $_.Name -like 'TOS_DI*' }) + @(Get-Process javaw -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '*Talend*' })
+if ($studio.Count -gt 0) { throw 'Talend Studio esta abierta: cierrala primero.' }
 $repo = Join-Path $PSScriptRoot 'DW_FARMACIA'
 $ws   = 'C:\Program Files (x86)\TOS_DI-8.0.1\studio\workspace\DW_FARMACIA'
 if (-not (Test-Path "$ws\talend.project")) { throw "No existe el proyecto DW_FARMACIA en $ws (crealo en la Studio)." }

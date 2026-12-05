@@ -13,3 +13,4 @@ config/*.local.properties
 etl/talend/build/
 etl/talend/rechazos/
 sql/tests/conteos_fuente.txt
+sql/tests/conteos_fuente.sql

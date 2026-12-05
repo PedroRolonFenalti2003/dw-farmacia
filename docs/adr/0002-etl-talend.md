@@ -1,6 +1,6 @@
 # ADR 0002 — ETL con Talend Open Studio 8.0.1 (Hito C)
 
-**Estado:** aceptada (revisión 2: alcance 2021–2024 + West; los jobs los genera el `coder`) · **Fecha:** 2026-12-03
+**Estado:** aceptada (revisión 2: alcance 2021–2024 + West; los jobs los genera el `coder`. Revisión 3: conexiones, patrón de hechos y JVM tras el lote 1 de C2) · **Fecha:** 2026-12-03
 
 ## Contexto
 
@@ -59,6 +59,7 @@ Reglas nuevas por tener 4 años:
 - Componente por defecto: `tOracleOutput`, con *Batch size* 10 000 y *Commit every* 50 000 (UNDO tiene un máximo de 500 MB).
 - Se leen 4 archivos de ~1–4 GB cada uno, ~13 GB en total. Solo pasa el ~19 % (`West`). Tiempo esperado: unos 20–40 minutos, dominado por la lectura.
 - Plan B de velocidad: `tOracleOutputBulkExec`, que usa `sqlldr` en modo directo.
+- Conexiones (revisión 3): cada `tOracleInput`/`tOracleOutput`/`tOracleRow` abre su propia conexión con `context.*`. *Commit every* solo existe así. `PKG_ETL` no depende de la sesión (DDL con autocommit). Solo `J00_REINICIAR` usa `tOracleConnection` compartida.
 
 ### 4. Jobs y orden
 
@@ -82,11 +83,11 @@ Hay un job maestro, `J00_MAESTRO`, que encadena todo con `tRunJob` y se detiene 
 | 13 | `J22_FACT_GASTO` | `STG_SPENDING_DRUG` | `FACT_GASTO_MEDICAMENTO` |
 | 14 | `J23_FACT_PRESCRIPCION` | `STG_PROVIDER_DRUG` | `FACT_PRESCRIPCION`; al final, `TRUNCATE STG_PROVIDER_DRUG DROP STORAGE` |
 
-Todos los jobs de hechos siguen el mismo patrón: `tPrejob` → `tOracleRow` `PKG_ETL.PREPARAR_CARGA('<FACT>')` → flujo → `tPostjob` → `tOracleRow` `PKG_ETL.FINALIZAR_CARGA('<FACT>')`.
+Todos los jobs de hechos siguen el mismo patrón: `tPrejob` → `tOracleRow` `PKG_ETL.PREPARAR_CARGA('<FACT>')`; flujo principal → *OnSubjobOk* → `tOracleRow` `PKG_ETL.FINALIZAR_CARGA('<FACT>')`. No se usa `tPostjob`, porque corre aunque el job falle (revisión 3).
 
 ### 5. Memoria y lookups
 
-- JVM de cada job: `-Xms512M -Xmx3072M`. Va en el `.item`, en los parámetros de ejecución, si la plantilla lo permite; si no, se configura en Run → Advanced settings.
+- JVM de cada job: `-Xms512M -Xmx3072M`. No va en el `.item`. Se configura una vez en *Preferences > Talend > Run/Debug > Job Run VM arguments*. Los `tRunJob` de `J00_MAESTRO` corren en la misma JVM. El `.ini` de la Studio no influye (revisión 3).
 - `tOracleInput` grandes: *Use cursor* con tamaño 10 000.
 - Lookups de `J23`, con *Load once*:
   - `DIM_PRESCRIPTOR`: ~0,4 M pares, <100 MB.

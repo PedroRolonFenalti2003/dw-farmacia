@@ -5,7 +5,7 @@
 **Autor:** Pedro Rolon Fenalti (proyecto individual)
 **Proyecto:** DW Farmacia — Proyecto final Data Warehousing 2026 (metodología Kimball)
 **Repositorio:** (pendiente)
-**Última actualización:** 2026-12-03 · sin commit · sesión 1
+**Última actualización:** 2026-12-03 · sin commit · sesión 2
 **Estado general:** en curso
 
 ## 1. Resumen (5 líneas máximo)
@@ -39,6 +39,36 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 | Hito d | Herramienta Power BI | Pendiente | |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-04 · sesión 3 (verificación a pedido del usuario)
+- `verificar_ddl.sql` → RESULTADO: OK, exit 0. `verificar_etl.sql` → 8/8 OK, RESULTADO: OK, exit 0. FACT_PRESCRIPCION 20.171.491 = CSV West, FACT_PERFIL 1.166.206 = CSV West, FACT_GASTO 37.797 (2021–2024), 19 FK ENABLED VALIDATED, 0 índices UNUSABLE. Total DWF_% 1,98 GB. No se re-ejecutó J00_MAESTRO en esta sesión.
+
+### 2026-12-03 · sesión 2 (C2 por lotes)
+- **Decisión del usuario:** C2 se hace paso a paso. Lote 1 staging (J00_REINICIAR, J02–J05) → lote 2 dimensiones (J10–J14) → lote 3 hechos (J20–J23) → lote 4 J00_MAESTRO + verificar_etl.sql + conteos_fuente.ps1 + QA Haiku. Cada lote se abre y se corre en Studio antes de pasar al siguiente.
+- **Lote 1 aprobado (validado por el chairman en Studio):** J00, J01, J05, J04, J02, J03 con exit 0. Conteos STG: ESTADO_REGION 60, ESPECIALIDAD 245; SPENDING 14.536 por año (2021–2024); GEOGRAPHY 114.891/115.396/115.936/117.661 (= wc -l); PROVIDER West 278.288/286.220/296.381/305.317; PROVIDER_DRUG West 4.811.519/4.920.202/5.103.346/5.336.424 (J03 tardó 6 min). Aviso amarillo (no error) en los tOracleOutput.
+- **Decisiones tech-lead (contrato §"Revisión C2 lote 1", ADR 0002 rev. 3):** conexión propia por componente (por Commit every) salvo J00; FINALIZAR_CARGA con OnSubjobOk, no tPostjob; tFileList_1 con ERROR=true; Overall/nulos se descartan en J14/J22; tLibraryLoad crypto-utils en todos los jobs; Desconocido de especialidad_categoria.csv se excluye en J11.
+- **JVM:** Preferences > Talend > Run/Debug > Job Run VM arguments = `-Xms512M -Xmx3072M` (antes -Xms256M -Xmx1024M; afecta a todo el workspace).
+- **Generador:** script del coder en el scratchpad de la sesión (no versionado).
+- **Lote 2 aprobado (2026-12-04, chairman en Studio):** J10, J11, J14, J12, J13 con exit 0 (J13 ~3 min). `sql/tests/verificar_lote2.sql` → RESULTADO: OK. Conteos con -1: REGION 8, ESTADO 61, CIUDAD 3.038, CATEGORIA 12, ESPECIALIDAD 204, GENERICO 2.593, MEDICAMENTO 5.293 (clase 4 = 4.980), PRESCRIPTOR 368.977 (= NPI distintos de staging; sub-job B no agregó NPI), FABRICANTE 968. Duplicados 0. FK a -1: especialidad→categoría 4, prescriptor→especialidad 5, prescriptor→zona 314. J02–J04 con ERROR=true en tFileList_1.
+- **A revisar:** DIM_REGION tiene 7 regiones + -1 (Census tiene 4): ver qué valores trae data/ref/estados_regiones.csv para territorios.
+- **Incidente:** un panel de Windows (shellhost.exe) bloqueó los clics; el usuario lo cerró.
+- **Lote 3 aprobado (2026-12-04, chairman en Studio):** J20, J22, J23, J21 con exit 0. `sql/tests/verificar_lote3.sql` → RESULTADO: OK. FACT_PRESCRIPCION 20.171.491 (= STG West por año, 0 rechazos; J23 tardó 3 min y truncó STG_PROVIDER_DRUG), FACT_PERFIL 1.166.206, FACT_PRESCRIPCION_ESTADO 443.585 + 5.909 rechazos = 449.494 filas State, FACT_GASTO 37.797. FK/PK ENABLED VALIDATED en todo DWF_DW, sin índices UNUSABLE.
+- **Bug J21 corregido:** primer run falló en FINALIZAR_CARGA con ORA-02437 (PK violada): los códigos 9A–9C (Armed Forces), 9D (Unknown) y 9E (Foreign Country) iban a ESTADO_KEY = -1 y se duplicaban. Decisión del chairman: lookup de estado Inner join y esas filas a `etl/talend/rechazos/J21_FACT_PRESCRIPCION_ESTADO.csv` con columna MOTIVO=ESTADO (5.909). Se vació FACT_PRESCRIPCION_ESTADO a mano antes de reintentar: PREPARAR_CARGA NO trunca (solo REINICIAR_DW lo hace).
+- **Rechazos:** J20 0, J21 5.909 (ESTADO), J22 0, J23 0. `verificar_lote3.sql` tiene `DEFINE rech_j21 = 5909`.
+- **Studio:** al abrir puede salir el diálogo "Connect to Talend Community"; se cierra con la X, sin crear cuenta.
+- **Lote 4 y cierre de C2 (2026-12-04):** coder generó J00_MAESTRO (15 tRunJob con OnSubjobOk, Die on child error, contexto transmitido, sin proceso independiente; orden J00, J01–J05, J10, J11, J14, J12, J13, J20–J23: J14 antes que J12/J13 por decisión del coder, sin dependencia de datos), `sql/tests/verificar_etl.sql`, `sql/tests/conteos_fuente.ps1` (31 min, 0 malformadas, West = handoff exacto), `etl/talend/README.md`, `etl/talend/generador/`. **J00_MAESTRO corrió completo en Studio: exit 0, 11 min (06:15–06:26).** `verificar_etl.sql` → 8/8 OK, RESULTADO: OK. State vs National: recetas 0,02 %, costo 0,19–0,20 %. 19 FK ENABLED VALIDATED. Tamaño total DWF_% 1,91 GB (no 5,2 GB del ADR: STG_PROVIDER_DRUG queda truncado tras J23).
+- **QA Haiku:** 1 alta + 9 medias/bajas + 1 pregunta. Alta: PASS cifrados distintos del vacío en J01 y J12 (Studio los recifró al guardar; J01 en HEAD tenía `context.stg_password`). Vuelta 1 al coder: verificar sin exponer secretos y volver a `context.*_password`; PREPARAR_CARGA → flujo principal con OnSubjobOk en J20–J23; verificadores con exit ≠ 0 en FALLA; malformadas → FALLA.
+- **Riesgos aceptados (no se corrigen):** PREPARAR_CARGA no comprueba tabla vacía ni trunca (correr un job de hechos 2 veces sin J00_REINICIAR falla en FINALIZAR_CARGA con PK violada y deja constraints deshabilitadas hasta J00); STG sin PK (correr J02–J05 2 veces duplica staging); sincronizar.ps1 no borra ítems eliminados y detecta Studio solo por título de ventana.
+- **Vuelta 1 QA cerrada:** los 7 PASS cifrados de J01/J12 eran `context.*_password` recifrados por la Studio (verificado descifrando sin imprimir valores); vueltos a la expresión en claro. Los 18 `enc:` restantes son `""` (vacío de Studio), también los SSL de J01. PREPARAR_CARGA: falso positivo (el prejob termina antes del sub-job principal en el Java generado). Verificadores salen con exit 1 si hay FALLA (probado con fallas forzadas); malformadas > 0 → FALLA.
+- **Validación final (chairman):** J00_MAESTRO completo de nuevo en Studio: exit 0 (06:38–06:48, 10 min). `verificar_etl.sql`: 8/8 OK, RESULTADO: OK, exit 0. Repo = workspace (sincronizar -DesdeWorkspace). **Hito C terminado; sin commit.**
+
+### 2026-12-03 · sesión 2 (app de escritorio, piloto C1 en Studio)
+- **Resultado:** J01_STG_REFERENCIAS corrió en Studio: Exit code = 0. Oracle: STG_ESTADO_REGION = 60, STG_ESPECIALIDAD_CATEGORIA = 245 (verificado con sqlplus). Studio acepta jobs generados como archivo: C1 aprobado.
+- **Problemas y arreglos:**
+  1. `tFileInputProperties` pedía `ini4j-0.5.1.jar`: descargado desde el repo Maven de Talend con permiso del usuario.
+  2. Falló el primer run: `NoClassDefFoundError: org/talend/daikon/crypto/KeySource` (PasswordEncryptUtil, por los parámetros de contexto id_Password). El pom del job no traía `org.talend.daikon:crypto-utils:0.31.12`; los jobs hechos en Studio lo traen por los componentes tOracle*. Arreglo: se agregó `tLibraryLoad_2` suelto con `mvn:org.talend.daikon/crypto-utils/0.31.12/jar`, que ya estaba en el .m2 local de Studio.
+- **Para C2:** todo job generado que use contexto con id_Password debe incluir ese tLibraryLoad (o cambiar a componentes tOracle*). Ver `etl/talend/DW_FARMACIA/process/J01_STG_REFERENCIAS_0.1.item` como referencia (copiado del workspace tras guardar).
+- **Notas de computer use:** Studio no está en el menú Inicio; se lanza `TOS_DI-win-x86_64.exe` y se pide acceso a `javaw.exe`. En el Repository abrir el job con Enter (el doble clic no funciona). Para agregar un componente: clic en el lienzo, escribir su nombre y pulsar Enter (arrastrar desde la paleta no funciona). `sincronizar.ps1` no detecta la Studio abierta porque el proceso se llama javaw.exe, no TOS_DI*.
+
 ### 2026-12-03 · sesión 1 (cierre CLI)
 - **Hito B rev. 2:** aplicado e instalado. `verificar_ddl.sql` → 45 OK, RESULTADO: OK (validado por el chairman). Staging con ANIO; DIM_TIEMPO 2021–2024.
 - **Hito C1:** generados contexto DWF y J01_STG_REFERENCIAS en el workspace DW_FARMACIA (copia en etl/talend/, sincronizar con etl/talend/sincronizar.ps1). NO ejecutado aún en Studio.
@@ -103,6 +133,7 @@ Fase actual: Hito A v3 (4 hechos, 7 dims estrella / 12 copo de nieve, solo colum
 - Tiempo solo a nivel año en Prescribers (grano anual).
 
 ## 8. Próximo paso exacto
-1. Hito B rev. 2 verificado (RESULTADO: OK); longitudes y especialidades al día.
-2. Piloto C1: abrir Talend Studio (computer use) → proyecto DW_FARMACIA → Repository: F5 → abrir J01_STG_REFERENCIAS → Run. Esperado: 60 filas en DWF_STG.STG_ESTADO_REGION y 245 en DWF_STG.STG_ESPECIALIDAD_CATEGORIA, exit code 0. Si pide ojdbc6.jar, instalarlo.
-3. Si funciona: fase C2 del contrato docs/contratos/hito-c-etl-talend.md.
+1. Hito C terminado y validado (2026-12-04). Falta commit de C2 (decisión del usuario).
+2. Pendiente opcional: Build Job de J00_MAESTRO en Studio (salida etl/talend/build/) y revisar que el .bat traiga -Xmx3072M.
+3. Siguiente: Hito D (Power BI, contrato docs/contratos/ del hito D, ADR 0003).
+4. Revisar DIM_REGION con 7 regiones (data/ref/estados_regiones.csv) y anotar en ADR 0001 que el DW pesa 1,91 GB, no ~5,2 GB.

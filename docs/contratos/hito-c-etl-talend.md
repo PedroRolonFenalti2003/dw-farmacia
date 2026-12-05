@@ -111,3 +111,72 @@ powershell -ExecutionPolicy Bypass -File sql\tests\conteos_fuente.ps1
 - Comando de prueba ejecutado y salida (resumen):
 - Criterios cumplidos / pendientes (C1/C2):
 - Dudas para el `tech-lead`:
+
+---
+
+## Revisión C2 lote 1 (tech-lead, 2026-12-03)
+
+Decisiones sobre las dudas del `coder` del lote 1. Donde choquen con lo anterior de este contrato, manda esta sección.
+
+1. **Conexiones.** Se acepta conexión propia por componente (`USE_EXISTING_CONNECTION=false`, valores `context.*`) en `tOracleInput`, `tOracleOutput` y `tOracleRow` de J02–J23. Así funciona *Commit every* 50 000. Se elimina la regla "una `tOracleConnection` compartida por esquema y cierre en `tPostjob`". Las conexiones compartidas quedan solo en J00_REINICIAR.
+   - `PKG_ETL` no depende de la sesión: `PREPARAR_CARGA` y `FINALIZAR_CARGA` son DDL (autocommit) y su efecto es global. `skip_unusable_indexes` es TRUE por defecto en 11g, así que los inserts de otra sesión no fallan por índices `UNUSABLE`.
+   - UNDO: un insert de 50 000 filas genera poco undo. No hay riesgo con XE.
+   - `tOracleOutput` con conexión propia hace commit al cerrar su sub-job. Un sub-job enlazado con *OnSubjobOk* ve esas filas.
+   - **Patrón de hechos (cambia):** `tPrejob` → `tOracleRow` con `BEGIN PKG_ETL.PREPARAR_CARGA('<FACT>'); END;`. Después, el sub-job principal → *OnSubjobOk* → `tOracleRow` con `FINALIZAR_CARGA('<FACT>')`. No usar `tPostjob` para `FINALIZAR_CARGA`, porque `tPostjob` corre aunque el job falle. Si el job falla, la tabla queda con restricciones deshabilitadas y `J00_REINICIAR` (`REINICIAR_DW`) la repara.
+   - `J23`: el `TRUNCATE ... STG_PROVIDER_DRUG DROP STORAGE` va en otro `tOracleRow` (credenciales STG), enlazado con *OnSubjobOk* después de `FINALIZAR_CARGA`.
+2. **Años fuera de 2021–2024.** Se acepta: `tFileList_1` con regex de los 4 años y `tFileList_2` con lookahead negativo → `tWarn`. Cambio obligatorio: `tFileList_1` con `ERROR=true` (si no hay archivos, el job falla y no carga 0 filas sin avisar). `tFileList_2` queda con `ERROR=false`.
+3. **Spending en staging.** Se acepta: J05 copia todo a `STG_SPENDING_DRUG`, incluso `Overall` y los años con las 4 medidas nulas.
+   - `J14_DIM_FABRICANTE` descarta `Overall` y los fabricantes nulos.
+   - `J22_FACT_GASTO` descarta `Overall` y los años con las 4 medidas nulas, con `tFilterRow`.
+   - `verificar_etl.sql` cuenta contra el STG ya filtrado.
+4. **Memoria JVM.** El `.ini` de la Studio (`-Xmx1536m`) es la JVM de la Studio y no se toca. Los jobs corren en otra JVM.
+   - El chairman configura una vez *Window > Preferences > Talend > Run/Debug > Job Run VM arguments* = `-Xms512M -Xmx3072M`. Vale para todos los jobs del workspace.
+   - En `J00_MAESTRO`, los `tRunJob` llevan `USE_INDEPENDENT_PROCESS=false`, así los hijos usan la JVM del maestro.
+   - Después de *Build Job*, comprobar que `J00_MAESTRO_run.bat` trae `-Xmx3072M`. Si no lo trae, poner los mismos argumentos en *Run > Advanced settings* de `J00_MAESTRO` y repetir el build.
+   - El `coder` no escribe argumentos de JVM en los `.item`.
+5. **crypto-utils.** Es estándar. Todo job del proyecto lleva un `tLibraryLoad` suelto con `mvn:org.talend.daikon/crypto-utils/0.31.12/jar`, copiado de J01.
+6. **Lote 2 (J10–J14, dimensiones).**
+   - **Conexión:** todos los componentes usan las credenciales de `DWF_DW`. Las tablas de staging se leen con el esquema delante (`DWF_STG.STG_...`); `08_grants.sql` ya da `SELECT`.
+   - **Orden padre → hijo:** cada nivel del copo de nieve es un sub-job enlazado con *OnSubjobOk*:
+     - J10: `DIM_REGION` → `DIM_ESTADO` → `DIM_CIUDAD`.
+     - J11: `DIM_CATEGORIA_ESPECIALIDAD` → `DIM_ESPECIALIDAD`.
+     - J12: `DIM_GENERICO` → `DIM_MEDICAMENTO`.
+     - J13: sub-job A (prescriptores de provider) → sub-job B (NPI que solo están en provider_drug).
+   - **Clave del padre:** lookup en `tMap` contra un `tOracleInput` que lee la tabla DW del padre (`SELECT <PADRE>_KEY, <clave natural> FROM DIM_<PADRE>`), con *Load once*.
+     - La tabla se lee completa, con el miembro -1 incluido. Así un valor 'Desconocido' resuelve a -1 por nombre.
+     - Las claves compuestas se resuelven con lookups encadenados en el mismo `tMap`. Ejemplo: `ESTADO_ABREV` → `ESTADO_KEY` (`DIM_ESTADO`), y después (`CIUDAD`, `ESTADO_KEY`) → `CIUDAD_KEY` (`DIM_CIUDAD`). No usar JOIN en SQL.
+   - **Lookup sin coincidencia:** *Left outer join*. La expresión de salida es `lkp.X_KEY == null ? -1 : lkp.X_KEY`. Excepción: `GENERICO_KEY` en `DIM_MEDICAMENTO` es *Inner join*, porque el genérico se cargó en el sub-job anterior. Si falta, es un bug y tiene que fallar.
+   - **Miembros -1 ya sembrados:** no insertar un valor igual al texto de un miembro -1.
+     - `data/ref/especialidad_categoria.csv` trae la categoría `Desconocido`, que choca con `UK_DIM_CATEGORIA_ESPECIALIDAD`.
+     - J11 la excluye con `tFilterRow` al cargar `DIM_CATEGORIA_ESPECIALIDAD`. Las especialidades de esa categoría resuelven a -1 en el lookup.
+     - Aplicar la misma regla en todas las dimensiones.
+   - **Nulos:** las columnas de nombre de las dimensiones son `NOT NULL`. Las filas con clave natural nula se descartan con `tFilterRow` antes del `tOracleOutput`. En los hechos, esas filas terminan en -1 o en rechazo, según la regla de arriba.
+   - **Distintos:**
+     - `SELECT DISTINCT` en `tOracleInput` para lecturas de valores distintos.
+     - Si hay que unir fuentes (ciudades de provider ∪ provider_drug; tipos; marca/genérico de 3 fuentes), se permite `SELECT DISTINCT ... UNION SELECT DISTINCT ...` en un solo `tOracleInput`. `tUnite` no está en la lista de componentes.
+     - `tUniqRow` solo para quedarse con una fila por clave después de ordenar (J13), o si un `tMap` puede generar duplicados.
+     - Se permite `ORDER BY` en `tOracleInput`; no es regla de negocio.
+   - **J10:**
+     - `DIM_REGION` = `REGION` distintas de `STG_ESTADO_REGION`.
+     - `DIM_ESTADO` = todas las filas de `STG_ESTADO_REGION`, no solo West, porque `FACT_PRESCRIPCION_ESTADO` usa todos los estados.
+     - `DIM_CIUDAD` = (`PRSCRBR_CITY`, `PRSCRBR_STATE_ABRVTN`) distintas de `STG_PROVIDER` ∪ `STG_PROVIDER_DRUG`, sin cambiar mayúsculas (el staging ya tiene `trim`).
+   - **J11:** `DIM_ESPECIALIDAD` = `PRSCRBR_TYPE` distintos de las 2 fuentes. Lookups encadenados: `STG_ESPECIALIDAD_CATEGORIA` (por `ESPECIALIDAD`) → `CATEGORIA` → `DIM_CATEGORIA_ESPECIALIDAD` → `CATEGORIA_KEY`, con -1 si no hay coincidencia.
+   - **J12:**
+     - Banderas: `DWF_STG.STG_GEOGRAPHY_DRUG` → `tFilterRow` (`PRSCRBR_GEO_LVL` = `National`) → `tAggregateRow` agrupado por (`BRND_NAME`, `GNRC_NAME`), con `max` de las 3 banderas (`'Y'` > `'N'`; los nulos se ignoran).
+     - Ese resultado entra como lookup *Left outer join* en el `tMap` de `DIM_MEDICAMENTO`. La clase se calcula con un ternario anidado 1/2/3/4. Si no hay coincidencia, la clase es 4.
+     - `ES_GENERICO` se calcula en el mismo `tMap`.
+   - **J13:**
+     - Sub-job A: `SELECT ... FROM DWF_STG.STG_PROVIDER ORDER BY PRSCRBR_NPI, ANIO DESC` → `tUniqRow` por NPI (se queda con la primera fila, que es el año máximo) → `tMap`.
+       - Expresiones: `NOMBRE_COMPLETO` y zona RUCA.
+       - Lookups encadenados: estado → ciudad → especialidad.
+     - Sub-job B: `SELECT DISTINCT ANIO, NPI, nombre, apellido, ciudad, estado, tipo FROM DWF_STG.STG_PROVIDER_DRUG ORDER BY PRSCRBR_NPI, ANIO DESC` → `tUniqRow` por NPI → `tMap`.
+       - Anti-join: lookup *Inner join* contra `SELECT NPI FROM DIM_PRESCRIPTOR`, que ya tiene el sub-job A con commit. Se escribe solo la salida de rechazo del join.
+       - `CREDENCIAL` = null y `ZONA_KEY` = -1.
+     - La consulta del sub-job B ordena ~21 M filas en XE. Es lenta pero aceptable; usar *Use cursor* 10 000.
+   - **J14:** `SELECT DISTINCT MFTR_NAME FROM DWF_STG.STG_SPENDING_DRUG` → `tFilterRow` (no nulo y distinto de `Overall`) → `DIM_FABRICANTE`.
+   - **Salida:** `tOracleOutput` con *Action on table* = None, *Action on data* = Insert y *Die on error* = true. El esquema de salida no lleva la columna `*_KEY`; la llena el trigger. Los jobs de dimensión suponen tablas vacías (después de J00_REINICIAR). Si un job se corre 2 veces sin reiniciar, falla por UK. Es lo esperado.
+   - **Prueba del lote 2:** después de correr J10–J14 en la Studio, el chairman comprueba con sqlplus:
+     - Conteos por dimensión.
+     - 0 filas duplicadas por UK.
+     - Que `DIM_PRESCRIPTOR` tenga tantos NPI como NPI distintos hay en `STG_PROVIDER` ∪ `STG_PROVIDER_DRUG`.
+     - Cuántos -1 hay en `CIUDAD_KEY` y `ESPECIALIDAD_KEY` (se informa, no se exige 0).
