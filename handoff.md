@@ -39,6 +39,11 @@ Fase actual: Hitos A–D terminados. Hito D: proyecto Power BI `powerbi/DW_Farma
 | Hito d | Herramienta Power BI | Hecho (2026-12-04) | Falta cruce SQL del usuario |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-10 · repositorio completo (Talend y .pbix)
+- **Pedido del usuario:** que el repositorio tenga todo lo de Power BI y de Talend.
+- **Talend:** se copió el proyecto completo del workspace (`talend.project`, `.settings`, `code`, `metadata`, `sqlPatterns`, capturas de los jobs) a `etl/talend/DW_FARMACIA`. Se dejaron fuera `poms/` y `temp/`, que el Studio regenera. Los `.properties` de los jobs quedaron con la fecha de modificación del workspace. Los valores `enc:system.encryption.key.v1` de los jobs tienen 2 bytes de texto (`""`), así que no guardan ninguna contraseña. También se versiona `etl/talend/rechazos/*.csv`.
+- **Power BI:** `powerbi/DW_Farmacia.pbix` (300 MB, con datos) se sube por Git LFS (`.gitattributes`).
+
 ### 2026-12-10 · entrega final tras la defensa
 - **Qué pasó:** defensa terminada. Se exportaron `docs/Informe_Final_DW_Farmacia.pdf` (desde el .docx) y `docs/Presentacion_DW_Farmacia.pdf` (desde la versión de 10 minutos). Se subieron los cambios de colores (rev. 3 del contrato del Hito D: tema Okabe-Ito y `visual.json`) y el repositorio pasó a público.
 - **Repositorio:** https://github.com/PedroRolonFenalti2003/dw-farmacia (cuenta nueva). Copia de entrega en `C:\Users\Peter\Desktop\Entrega_DW_Farmacia`.

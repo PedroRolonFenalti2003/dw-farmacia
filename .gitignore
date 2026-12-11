@@ -11,7 +11,7 @@ config/*.local.properties
 
 # ETL Talend (Hito C)
 etl/talend/build/
-etl/talend/rechazos/
+!etl/talend/rechazos/*.csv
 sql/tests/conteos_fuente.txt
 sql/tests/conteos_fuente.sql
 
@@ -19,5 +19,4 @@ sql/tests/conteos_fuente.sql
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
 
-# Hito D: .pbix con datos (~300 MB, supera el límite de GitHub)
-powerbi/DW_Farmacia.pbix
+# Hito D: el .pbix con datos (~300 MB) va por Git LFS (ver .gitattributes)

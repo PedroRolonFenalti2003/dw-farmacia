@@ -12,3 +12,6 @@ Proyecto `DW_FARMACIA` de Talend Open Studio for DI 8.0.1: contexto `DWF` y 16 j
 8. Rechazos: los hechos escriben las filas sin dimensión en `etl/talend/rechazos/<job>.csv` (ignorado por git). Cuenta sus filas y ponlas en los `DEFINE rech_*` de `verificar_etl.sql`. J21 rechaza los códigos 9A-9E (no son estados).
 
 `generador/`: scripts Python (gen_c2_lote1..4.py, chk.py) con que se generaron los ítems; con rutas absolutas del equipo, solo de referencia.
+
+## Importar el proyecto completo
+`etl/talend/DW_FARMACIA` es el proyecto completo de Talend Open Studio 8.0.1 (`talend.project`, jobs, contexto, rutinas, metadatos y patrones SQL). En el Studio: pantalla de inicio, **Import an existing project**, y elegir esta carpeta. Faltan `poms/` y `temp/`, que el Studio regenera al compilar. Las contraseñas se toman del contexto `DWF`: se cargan desde `config/oracle.local.properties`, que no está en git.
