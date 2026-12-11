@@ -22,7 +22,8 @@
                     "value": "Perfil de pacientes",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt"
+                      "fontSize": "18pt",
+                      "color": "#9C3D73"
                     }
                   }
                 ]

@@ -22,7 +22,8 @@
                     "value": "Control de carga",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt"
+                      "fontSize": "18pt",
+                      "color": "#4D4D4D"
                     }
                   }
                 ]

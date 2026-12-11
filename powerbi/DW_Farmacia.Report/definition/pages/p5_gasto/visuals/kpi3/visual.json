@@ -80,6 +80,17 @@
                   "Value": "20D"
                 }
               }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9E6A00'"
+                    }
+                  }
+                }
+              }
             }
           }
         }

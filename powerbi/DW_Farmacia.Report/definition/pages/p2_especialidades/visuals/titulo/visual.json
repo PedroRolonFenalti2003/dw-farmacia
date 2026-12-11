@@ -22,7 +22,8 @@
                     "value": "Especialidades",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt"
+                      "fontSize": "18pt",
+                      "color": "#009E73"
                     }
                   }
                 ]

@@ -3,7 +3,7 @@
 **Proyecto:** DW Farmacia (C:\Users\Peter\Desktop\DW-Farmacia)
 **Issue de Linear:** N/A (Trello: tarjeta "Hito D")
 **Objetivo (una frase):** Entregar un proyecto Power BI (PBIP: modelo en TMDL + informe en PBIR) generado como archivos de texto. Debe abrir en Power BI Desktop, importar las 9 vistas `V_*` por ODBC y responder las 8 preguntas de negocio de la matriz bus en 7 páginas presentables al docente.
-**Revisión:** rev. 2 · 2026-12-04 (decisiones del usuario: mapa coroplético, diseño de presentación, entrega `.pbix`/`.pbit`, credenciales, matriz bus; resultado del paso 0).
+**Revisión:** rev. 3 · 2026-12-04 (rev. 3: colores por página, ver la sección al final; rev. 2: decisiones del usuario: mapa coroplético, diseño de presentación, entrega `.pbix`/`.pbit`, credenciales, matriz bus; resultado del paso 0).
 
 **Precondición:** paso 1 terminado (`powerbi\probar_conexion.ps1` da `OK` para las 9 vistas). Hechos cargados: `FACT_PRESCRIPCION` 20.171.491, `FACT_PERFIL_PRESCRIPTOR` 1.166.206, `FACT_PRESCRIPCION_ESTADO` 443.585, `FACT_GASTO_MEDICAMENTO` 37.797.
 
@@ -307,3 +307,63 @@ El coder ejecuta los dos primeros comandos y reporta la salida. La prueba en Des
   2. Sin prueba en Desktop no se confirmo: `pageNavigator` (se dejo la orientacion por defecto, sin `objects`), nombres de rol del `filledMap` (`Category`, `Tooltips`), `selfFilterEnabled`/`singleSelect` en los slicers, y la columna `Value` (tipo `string`) de `_Medidas`. Si Desktop rechaza alguno, devolver el mensaje con la ruta del `visual.json`.
   3. Los tipos `Int64.Type` para `TOT_RECETAS`, `TOT_DIAS_SUMINISTRO`, `TOT_BENEFICIARIOS`, `GE65_RECETAS`, `RECETAS_*`, `TOT_PRESCRIPTORES` suponen valores enteros en Oracle; si alguno trae decimales, Actualizar dara error de conversion en esa columna.
 - Correcciones tras QA (2 hallazgos): medida `Var % gasto por unidad` ahora compara el ultimo anio del contexto (`actual`) contra el anterior, en `_Medidas.tmdl` y en este contrato; `powerbi/tests/totales_control.sql` agrega fila de total general y consulta de huerfanos por hecho (TIEMPO_KEY fuera de `V_DIM_TIEMPO`, esperado 0).
+- Rev. 3 (colores): tema `StaticResources/RegisteredResources/DWFarmacia_OkabeIto.json` + registro en `report.json`, y `objects` en 50 `visual.json` (kpi, titulo, navegador, degradados de 10 barras/columnas, linea p5 g1, dispersion p6 g2, columnas S/N p1 g3 con leyenda, mapa `linearGradient3` viridis y titulo nuevo). Validador: `AUTOTEST OK`; completo `RESULTADO: OK` (visuales 83, rotas 0). Los archivos reales estan en CRLF sin salto final (no LF como dice la rev. 3; Desktop los guarda asi y `core.autocrlf=true` normaliza en git): se respeto el EOL de cada archivo. Sin confirmar en Desktop: `selector.id` del navegador, dispersion sin selector, `linearGradient3`.
+
+---
+
+## Rev. 3: colores (2026-12-04)
+Pedidos del usuario: "todo es azul, necesito diferenciarlo mejor" y "en los estados de USA que cada color signifique cuál tiene más, y así también en las barras". Cada página tiene un color de acento de la paleta Okabe-Ito (apta para daltonismo). Esta sección reemplaza la regla "Tema: el base del esqueleto. Sin colores fijos salvo el degradado del mapa" y los colores del degradado de "Mapa coroplético".
+
+### Mecanismo
+1. **Tema personalizado mínimo** (colores de varias series, para todo el informe). Archivo nuevo `powerbi/DW_Farmacia.Report/StaticResources/RegisteredResources/DWFarmacia_OkabeIto.json`:
+   ```json
+   { "name": "DW Farmacia Okabe-Ito",
+     "dataColors": ["#0072B2","#E69F00","#009E73","#D55E00","#CC79A7","#56B4E9","#7B3294","#4D4D4D"] }
+   ```
+   Registro en `report.json` (se conserva `baseTheme` tal cual):
+   - `themeCollection.customTheme` = `{ "name": "DWFarmacia_OkabeIto.json", "reportVersionAtImport": <copia del de baseTheme>, "type": "RegisteredResources" }`.
+   - `resourcePackages` agrega `{ "name": "RegisteredResources", "type": "RegisteredResources", "items": [ { "name": "DWFarmacia_OkabeIto.json", "path": "DWFarmacia_OkabeIto.json", "type": "CustomTheme" } ] }`.
+2. **`objects` por visual** para el acento de cada página (el tema es único para todo el informe y no distingue páginas).
+
+Formato de color en PBIR: `{"solid": {"color": {"expr": {"Literal": {"Value": "'#RRGGBB'"}}}}}` (abajo, `COLOR(x)`).
+
+### Colores por página
+| Página | Acento (máximo del degradado, serie única, relleno del navegador) | Tono claro (mínimo del degradado) | Texto de acento (valor KPI, línea 1 del título) | Texto del botón seleccionado |
+|---|---|---|---|---|
+| p1_medicamentos | `#0072B2` | `#99C7E0` | `#0072B2` | `#FFFFFF` |
+| p2_especialidades | `#009E73` | `#99D8C7` | `#009E73` | `#252423` |
+| p3_geografia | `#7B3294` | `#CAADD4` | `#7B3294` | `#FFFFFF` |
+| p4_opioides | `#D55E00` | `#EEBF99` | `#D55E00` | `#252423` |
+| p5_gasto | `#E69F00` | `#F5D999` | `#9E6A00` | `#252423` |
+| p6_pacientes | `#CC79A7` | `#EBC9DC` | `#9C3D73` | `#252423` |
+| p7_control | `#4D4D4D` | `#B8B8B8` | `#4D4D4D` | `#FFFFFF` |
+
+Contraste: el naranja `#E69F00` y el rosa `#CC79A7` no llegan a 3:1 sobre blanco. Por eso el texto de p5 y p6 usa una variante oscura del mismo tono. No se usa amarillo en texto. Tono claro = 40 % del acento sobre blanco (`0,4 × acento + 0,6 × 255` por canal). Con 25 % las barras pequeñas casi no se ven sobre blanco.
+
+### Qué cambia en cada visual (agregar a `visual.objects`; no tocar `query`, `position` ni otros `objects`)
+- **Tarjetas (`kpi*`, todas las páginas):** `labels[0].properties.color = COLOR(texto de acento)`. Se conserva `fontSize`.
+- **Título (`titulo`, todas):** en `general[0].properties.paragraphs[0].textRuns[0].textStyle` agregar `"color": "<texto de acento>"` (cadena `#RRGGBB`). La línea 2 no cambia. Sin franja ni borde: no hay tipo de visual permitido para dibujarla.
+- **Navegador (`navegador`, todas):** `fill` = `[{ "properties": { "show": true, "fillColor": COLOR(acento) }, "selector": { "id": "selected" } }]` y `text` = `[{ "properties": { "fontColor": COLOR(texto del botón) }, "selector": { "id": "selected" } }]`.
+- **Barras y columnas de una serie: color por valor.** Formato condicional de degradado sobre la misma medida del rol `Y`. La barra más alta queda con el acento y la más baja con el tono claro. Se copia la estructura de `dataPoint` de p3 `mapa`: `dataPoint[1]` con `selector.data[0].dataViewWildcard.matchingOption = 1` y `fill.solid.color.expr.FillRule`. Dentro de esa estructura, `Input.Measure` = la medida `Y` del visual (`Entity` `_Medidas`), y `linearGradient2.min` = tono claro, `max` = acento, `nullColoringStrategy` `'asZero'`. Visuales y medidas (copiar el nombre exacto del rol `Y`): p1 `g1` (Costo EEUU) y `g2` (Recetas EEUU); p2 `g2`; p3 `g2`; p4 `g1`; p5 `g3`; p6 `g3`.
+- **Línea de una serie (p5 `g1`):** color fijo, no degradado. `dataPoint` = `[{ "properties": { "fill": COLOR(#E69F00) }, "selector": { "metadata": "_Medidas.Gasto por unidad" } }]`.
+- **Dispersión (p6 `g2`):** `dataPoint` = `[{ "properties": { "fill": COLOR(#CC79A7) } }]`, sin selector.
+- **Columnas 100 % (p1 `g3`):** `dataPoint` con dos entradas, una por valor de `Medicamento[ES_GENERICO]`. `S` usa `#009E73` y `N` usa `#E69F00`. Selector de cada una:
+  `{ "data": [ { "scopeId": { "Comparison": { "ComparisonKind": 0, "Left": { "Column": { "Expression": { "SourceRef": { "Entity": "Medicamento" } }, "Property": "ES_GENERICO" } }, "Right": { "Literal": { "Value": "'S'" } } } } } ] }` (`'N'` en la otra).
+  Leyenda: los valores siguen siendo S y N, porque renombrarlos exige tocar el modelo. Se agrega `legend[0].properties` con `showTitle: true` y `titleText: "'S = Genérico · N = Marca'"`.
+- **Líneas por zona (p4 `g2`):** sin cambios. Las 5 zonas toman los 5 primeros colores del tema.
+- **Mapa (p3 `mapa`): escala viridis de 3 colores por Costo EEUU**, multitono y apta para daltonismo. Esta es la excepción al acento de página. En el `FillRule` existente, `linearGradient2` pasa a `linearGradient3` con `min` `'#FDE725'` (amarillo, menor costo), `mid` `'#21918C'` (verde azulado) y `max` `'#440154'` (morado oscuro, mayor costo). Cada uno tiene la misma forma `{"color": {"Literal": {"Value": "'#RRGGBB'"}}}`. Se conserva `nullColoringStrategy`, sin valores fijos de mín/medio/máx (Desktop usa los del dato). El `filledMap` no muestra una leyenda para el degradado. Por eso el texto del título (`visualContainerObjects.title[0].properties.text`) pasa a `'Costo EEUU por estado (más oscuro = mayor costo)'`. No se agrega un visual nuevo: rompería la disposición C y el conteo de 83.
+- Matrices, tablas y segmentadores: sin cambios.
+
+### Restricciones
+- Desktop cerrado mientras se editan los archivos.
+- Formato actual de los archivos (verificado): JSON con sangría de 2 espacios, UTF-8 y fin de línea **LF**, no CRLF. Se respeta.
+- No tocar `cache.abf`, el TMDL, `pages.json` ni `page.json`.
+- `validar_pbip.py` no cambia: el tema es un `*.json` que se puede parsear y no es un `page.json` ni un `visual.json`.
+- Si Desktop rechaza o ignora un objeto (lo más probable: `selector.id` del navegador, la dispersión sin selector o `linearGradient3`), el coder lo quita de ese `visual.json`. El chairman lo aplica en Desktop: Formato → Estilo → Estado "Seleccionado" → Relleno, o Formato → Marcadores → Color, o Formato → Barras/Colores de relleno → fx → Degradado (con "Agregar un color intermedio" en el mapa). Luego guarda, y el coder no vuelve a tocar ese archivo. Se anota en la entrega.
+
+### Criterios de aceptación (rev. 3)
+- [ ] `python powerbi\validar_pbip.py` → `RESULTADO: OK`, código 0, con los mismos totales de la rev. 2 (`visuales 83`, `rotas 0`).
+- [ ] `git diff --stat` solo muestra `report.json`, el tema nuevo y los `visual.json` listados arriba.
+- [ ] Desktop 2.160 abre el proyecto sin advertencias, y Vista → Temas muestra "DW Farmacia Okabe-Ito" como tema activo.
+- [ ] En cada página, las tarjetas, la línea 1 del título, el botón activo del navegador y la línea de p5 usan el color de su fila de la tabla. En las barras y columnas de una serie, la barra mayor tiene el acento y la menor el tono claro. El mapa va de amarillo (menor) a morado oscuro (mayor), y su título dice "más oscuro = mayor costo". En p1 `g3`, el verde es S y el naranja es N. Las 5 zonas de p4 `g2` tienen colores distintos.
+- [ ] Chairman: nuevas capturas en `powerbi/evidencia/`, y `.pbit`/`.pbix` exportados de nuevo.

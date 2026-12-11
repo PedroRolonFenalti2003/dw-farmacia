@@ -39,6 +39,25 @@ Fase actual: Hitos A–D terminados. Hito D: proyecto Power BI `powerbi/DW_Farma
 | Hito d | Herramienta Power BI | Hecho (2026-12-04) | Falta cruce SQL del usuario |
 
 ## 5. Bitácora (la más reciente primero, sin borrar entradas)
+### 2026-12-10 · entrega final tras la defensa
+- **Qué pasó:** defensa terminada. Se exportaron `docs/Informe_Final_DW_Farmacia.pdf` (desde el .docx) y `docs/Presentacion_DW_Farmacia.pdf` (desde la versión de 10 minutos). Se subieron los cambios de colores (rev. 3 del contrato del Hito D: tema Okabe-Ito y `visual.json`) y el repositorio pasó a público.
+- **Repositorio:** https://github.com/PedroRolonFenalti2003/dw-farmacia (cuenta nueva). Copia de entrega en `C:\Users\Peter\Desktop\Entrega_DW_Farmacia`.
+- **Pruebas:** `python powerbi/validar_pbip.py` → `RESULTADO: OK`, rotas 0.
+- **Nota:** `powerbi/DW_Farmacia.pbix` (~300 MB) sigue fuera de git; en el repo va la plantilla `.pbit`.
+
+### 2026-12-10 · exposición de 10 minutos
+- **Pedido del usuario:** guion oral para una exposición de 10 minutos, con un máximo de 8 diapositivas.
+- **Archivos:** `docs/Presentacion_DW_Farmacia_10min.pptx` es una copia recortada de la presentación de 22 diapositivas. Conserva las diapositivas originales 1, 2, 5, 6, 10, 14, 15 y 21, renumeradas. Las notas del orador tienen el guion con tiempos. `docs/Guion_Exposicion.md` tiene el mismo guion para imprimir. La presentación original no cambió.
+- **Pruebas:** `validate.py` pasa. No hubo QA visual porque LibreOffice no corre en esta máquina. Las diapositivas no cambiaron, salvo el número del pie.
+- **Pendiente:** las capturas de Power BI son anteriores al cambio de colores Okabe-Ito.
+- **Commit:** a6f1cf7 agrega la presentación y el guion.
+- **Páginas de claude.ai:** "Guion DW Farmacia" (https://claude.ai/artifact/UH5ccF3EnjEv1X38mZaScD) tiene el guion por diapositiva. "Guion Power BI" (https://claude.ai/artifact/ReKjp4wS1aBdZ1HnAnBQAZ) tiene la demo de las 7 páginas del informe, con qué hacer y qué decir en cada una; dura unos 7 min 15 s. Las cifras salen de las capturas y no se revisaron otra vez en Desktop.
+
+### 2026-12-10 · repo migrado a la cuenta de GitHub PedroRolonFenalti2003
+- La cuenta `PedroRolonGh2003` sigue suspendida y GitHub no permite transferir repos desde ella. El repo se copió a `PedroRolonFenalti2003` con todas sus ramas y tags.
+- El remote `origin` local ya apunta a la cuenta nueva. Email de commits: `240832327+PedroRolonFenalti2003@users.noreply.github.com`.
+- No se copian colaboradores, secrets de Actions, webhooks ni integraciones: hay que configurarlos otra vez en la cuenta nueva.
+
 ### 2026-12-05 · sesión 4 (cont.): colores, informe final y presentación
 - **Colores Power BI (Rev. 3 del contrato, pedido del usuario):** paleta Okabe-Ito, acento por página, barras con degradado por valor, mapa viridis de 3 colores ("más oscuro = mayor costo"), S/N en verde/naranja. Aplicado por el coder en 50 `visual.json` + tema `RegisteredResources/DWFarmacia_OkabeIto.json`; `validar_pbip.py` OK. **No verificado en Desktop ni commiteado**: el usuario denegó primero el acceso a Power BI y luego había dos ventanas de Power BI que no se dejaban traer al frente, más una ventana ODBC elevada que no responde. Falta: verificar en Desktop, recapturar `powerbi/evidencia/`, reexportar `.pbit`/`.pbix`, regenerar los documentos.
 - **Informe final y presentación (pedido del usuario: ambos, con capturas del proyecto):** `docs/Informe_Final_DW_Farmacia.docx` (~17 págs., 15 imágenes, 7 tablas) y `docs/Presentacion_DW_Farmacia.pptx` (22 diapositivas con notas del orador). Generadores fuera del repo (scratchpad de la sesión: `gen_informe.js`, `ppt/build.js`); leen las capturas de `powerbi/evidencia/` y `docs/img/capturas/`.

@@ -89,18 +89,25 @@
                         }
                       },
                       "FillRule": {
-                        "linearGradient2": {
+                        "linearGradient3": {
                           "min": {
                             "color": {
                               "Literal": {
-                                "Value": "'#a0d1ff'"
+                                "Value": "'#FDE725'"
+                              }
+                            }
+                          },
+                          "mid": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#21918C'"
                               }
                             }
                           },
                           "max": {
                             "color": {
                               "Literal": {
-                                "Value": "'#12239E'"
+                                "Value": "'#440154'"
                               }
                             }
                           },
@@ -179,7 +186,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Costo EEUU por estado'"
+                  "Value": "'Costo EEUU por estado (más oscuro = mayor costo)'"
                 }
               }
             },

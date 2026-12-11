@@ -11,6 +11,7 @@
   },
   "visual": {
     "visualType": "pageNavigator",
+    "objects": {},
     "drillFilterOtherVisuals": true
   }
 }

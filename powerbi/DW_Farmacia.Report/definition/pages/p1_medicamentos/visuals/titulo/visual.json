@@ -22,7 +22,8 @@
                     "value": "Medicamentos",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt"
+                      "fontSize": "18pt",
+                      "color": "#0072B2"
                     }
                   }
                 ]

@@ -22,7 +22,8 @@
                     "value": "Opioides",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt"
+                      "fontSize": "18pt",
+                      "color": "#D55E00"
                     }
                   }
                 ]

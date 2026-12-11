@@ -22,7 +22,8 @@
                     "value": "Gasto y fabricantes",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt"
+                      "fontSize": "18pt",
+                      "color": "#9E6A00"
                     }
                   }
                 ]
